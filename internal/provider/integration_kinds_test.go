@@ -50,6 +50,14 @@ var pastedKeyKinds = []pastedKeyKind{
 			"securityLevel": "advanced",
 		},
 	},
+	{
+		resourceType: "act_linear_integration",
+		importID:     "linear",
+		secretAttr:   "client_secret",
+		first:        map[string]string{"client_id": "private-app-1"},
+		changed:      map[string]string{"client_id": "private-app-2"},
+		wantConfig:   map[string]string{"authMethod": "Client credentials", "oauthClientId": "private-app-2"},
+	},
 }
 
 func (k pastedKeyKind) address() string { return k.resourceType + ".this" }

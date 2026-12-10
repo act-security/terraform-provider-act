@@ -152,6 +152,7 @@ func (p *actProvider) Resources(context.Context) []func() resource.Resource {
 		NewWizIntegrationResource,
 		NewSplunkIntegrationResource,
 		NewCortexCloudIntegrationResource,
+		NewLinearIntegrationResource,
 		NewAwsAccountDeploymentResource,
 		NewAwsOrganizationDeploymentResource,
 		NewAzureDeploymentResource,

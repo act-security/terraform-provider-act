@@ -31,6 +31,7 @@ var installableIntegrationTypes = []gen.InstallableIntegrationType{
 	gen.InstallableIntegrationTypeWiz,
 	gen.InstallableIntegrationTypeSplunk,
 	gen.InstallableIntegrationTypeCortexCloud,
+	gen.InstallableIntegrationTypeLinear,
 }
 
 var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields{
@@ -43,6 +44,7 @@ var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields
 		secret:   "hecToken",
 	},
 	gen.InstallableIntegrationTypeCortexCloud: {config: []string{"apiUrl", "apiKeyId", "securityLevel"}, secret: "apiKey"},
+	gen.InstallableIntegrationTypeLinear:      {config: []string{"authMethod", "oauthClientId"}, secret: "oauthClientSecret"},
 }
 
 var integrationDisplayNames = map[gen.IntegrationType]string{
@@ -51,6 +53,7 @@ var integrationDisplayNames = map[gen.IntegrationType]string{
 	gen.IntegrationTypeWiz:         "Wiz",
 	gen.IntegrationTypeSplunk:      "Splunk",
 	gen.IntegrationTypeCortexCloud: "Cortex Cloud",
+	gen.IntegrationTypeLinear:      "Linear",
 	gen.IntegrationTypeEmail:       "Email",
 }
 

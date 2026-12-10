@@ -1,0 +1,61 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - {{ .ProviderName }}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Create the private Linear app
+
+1. In Linear, a workspace admin opens Settings > API > OAuth applications and creates an application. It stays private to your workspace; it is not published.
+2. On the application's page, switch on **Client credentials**.
+3. Copy the client ID into `client_id` and the client secret into `client_secret_wo` (or `client_secret`).
+4. Act asks for `read` and `issues:create`. The app's token reaches every public team; to let Act file issues in a private team, give the app access to that team on the app's page in Linear.
+
+Act checks the connection before it saves anything, so an apply with credentials Linear rejects fails and changes nothing. Linear status is read live, so no webhook is needed.
+
+Rotating the client secret in Linear revokes the token Act minted from it. Run `terraform apply` with the new secret right after you rotate it.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+The integration `id` stays the same when you rotate the secret or change a setting.
+
+## Secrets
+
+Act never returns the client secret. Set it one of two ways, never both:
+
+| Argument | Terraform | Stored in the state |
+|---|---|---|
+| `client_secret_wo` with `client_secret_wo_version` | 1.11 and later | No. The value lives only in the configuration, so it can come from an ephemeral variable or an ephemeral resource. |
+| `client_secret` | 1.5.7 and later | Yes, marked sensitive. Anyone who can read the state can read it. |
+
+To rotate a write-only secret, change the value and increase `client_secret_wo_version`. The integration is updated in place. With `client_secret`, changing the value is enough.
+
+On Terraform before 1.11, use `client_secret` with a sensitive variable:
+
+```terraform
+resource "act_linear_integration" "this" {
+  client_id     = "4f2b0c9e7d1a4e3b8c6f5a2d1e0b9c8a"
+  client_secret = var.linear_client_secret
+}
+```
+
+Changing `client_id` also sends the client secret again: Act checks the new app with the secret you configure and never reuses the stored one for it.
+
+`client_secret_updated_at` records when Act last stored a new value. If it moves without Terraform, for example after someone rotates the secret in the Act console, the next plan updates the integration in place and sends the configured value again, with a warning.
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import by integration ID, or by `linear`, since a tenant has at most one Linear integration:
+
+{{ codefile "shell" .ImportFile }}
+
+Import cannot read the secret. Set `client_secret` or `client_secret_wo` in the configuration; the first apply sends it once.
