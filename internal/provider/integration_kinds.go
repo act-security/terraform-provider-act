@@ -27,6 +27,7 @@ const (
 	maxSecretLength         = 4096
 	maxCertificateLength    = 32 * 1024
 	maxCortexAPIKeyIDDigits = 64
+	maxClientIDLength       = 256
 )
 
 var slackIntegration = integrationKind{
@@ -174,6 +175,34 @@ var cortexCloudIntegration = integrationKind{
 	},
 }
 
+var linearIntegration = integrationKind{
+	name:        "linear",
+	apiType:     apigen.InstallableIntegrationTypeLinear,
+	title:       "Linear",
+	description: "A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant.",
+	config: []integrationConfigField{
+		{
+			attr:         "auth_method",
+			wire:         "authMethod",
+			description:  "How Act signs in to Linear. Only `Client credentials` (default) can be set from Terraform; connecting by Linear sign-in happens in the Act console.",
+			validators:   []validator.String{stringvalidator.OneOf("Client credentials")},
+			defaultValue: "Client credentials",
+		},
+		{
+			attr:        "client_id",
+			wire:        "oauthClientId",
+			description: "The client ID of your private Linear app. Changing it sends the client secret again.",
+			validators:  []validator.String{stringvalidator.LengthBetween(1, maxClientIDLength)},
+		},
+	},
+	secret: integrationSecretField{
+		attr:        "client_secret",
+		wire:        "oauthClientSecret",
+		description: "The client secret of your private Linear app.",
+		validators:  []validator.String{stringvalidator.LengthBetween(1, maxSecretLength)},
+	},
+}
+
 func NewSlackIntegrationResource() resource.Resource {
 	return &integrationResource{kind: slackIntegration}
 }
@@ -190,6 +219,10 @@ func NewSplunkIntegrationResource() resource.Resource {
 
 func NewCortexCloudIntegrationResource() resource.Resource {
 	return &integrationResource{kind: cortexCloudIntegration}
+}
+
+func NewLinearIntegrationResource() resource.Resource {
+	return &integrationResource{kind: linearIntegration}
 }
 
 func apigenEmail(value string) openapi_types.Email {
