@@ -9006,6 +9006,42 @@
               "$ref": "#/components/schemas/AwsCapability"
             }
           },
+          "managementPermissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated"
+          },
+          "memberPermissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account"
+          },
+          "permissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deprecated: the management policy; use managementPermissionsBoundaryPolicy"
+          },
           "deploymentMethod": {
             "anyOf": [
               {
@@ -9115,6 +9151,9 @@
           "roleArn",
           "allowedRegions",
           "disabledCapabilities",
+          "managementPermissionsBoundaryPolicy",
+          "memberPermissionsBoundaryPolicy",
+          "permissionsBoundaryPolicy",
           "deploymentMethod",
           "externalId",
           "externalIdSource",
@@ -9526,6 +9565,21 @@
               "$ref": "#/components/schemas/AwsCapability"
             }
           },
+          "managementPermissionsBoundaryPolicy": {
+            "type": "string",
+            "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$",
+            "description": "The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated"
+          },
+          "memberPermissionsBoundaryPolicy": {
+            "type": "string",
+            "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$",
+            "description": "The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account"
+          },
+          "permissionsBoundaryPolicy": {
+            "type": "string",
+            "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$",
+            "description": "Deprecated: use managementPermissionsBoundaryPolicy and memberPermissionsBoundaryPolicy. On create for an organization deployment it sets both; for an account deployment it sets the management policy only. On update it sets the management policy, and the member policy too unless the deployment already has a distinct member policy. Cannot be sent with either"
+          },
           "deploymentMethod": {
             "$ref": "#/components/schemas/AwsDeploymentMethod"
           },
@@ -9637,6 +9691,42 @@
             "items": {
               "$ref": "#/components/schemas/AwsCapability"
             }
+          },
+          "managementPermissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated"
+          },
+          "memberPermissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account"
+          },
+          "permissionsBoundaryPolicy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\/?(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$|^arn:aws(?:-cn|-us-gov)?:iam::aws:policy\\/(?:[A-Za-z0-9+=,.@_-]+\\/)*[A-Za-z0-9+=,.@_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deprecated: use managementPermissionsBoundaryPolicy and memberPermissionsBoundaryPolicy. On create for an organization deployment it sets both; for an account deployment it sets the management policy only. On update it sets the management policy, and the member policy too unless the deployment already has a distinct member policy. Cannot be sent with either"
           },
           "deploymentMethod": {
             "$ref": "#/components/schemas/AwsDeploymentMethod"
@@ -10147,7 +10237,9 @@
           "wiz",
           "splunk",
           "email",
-          "cortex-cloud"
+          "cortex-cloud",
+          "servicenow",
+          "linear"
         ],
         "type": "string"
       },
@@ -10157,7 +10249,9 @@
           "jira",
           "wiz",
           "splunk",
-          "cortex-cloud"
+          "cortex-cloud",
+          "servicenow",
+          "linear"
         ],
         "type": "string"
       },
@@ -10180,7 +10274,6 @@
       "SplunkTlsVerification": {
         "enum": [
           "verify",
-          "splunk_default_ca",
           "none"
         ],
         "type": "string"
@@ -10249,6 +10342,30 @@
           },
           "securityLevel": {
             "$ref": "#/components/schemas/CortexCloudSecurityLevel"
+          },
+          "instanceUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "authMethod": {
+            "enum": [
+              "Basic",
+              "OAuth client credentials",
+              "OAuth password grant",
+              "Client credentials"
+            ],
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "oauthClientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
           }
         },
         "additionalProperties": false
@@ -10278,6 +10395,16 @@
             "maxLength": 4096
           },
           "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "oauthClientSecret": {
             "type": "string",
             "minLength": 1,
             "maxLength": 4096

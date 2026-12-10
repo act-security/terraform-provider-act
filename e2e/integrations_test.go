@@ -37,6 +37,13 @@ var integrationsUnderTest = []integrationUnderTest{
 		first:        "e2e-first-cortex-key",
 		second:       "e2e-second-cortex-key",
 	},
+	{
+		resourceType: "act_linear_integration",
+		secretAttr:   "client_secret",
+		settings:     "  client_id = \"e2e-linear-client\"\n",
+		first:        "e2e-first-linear-secret",
+		second:       "e2e-second-linear-secret",
+	},
 }
 
 type secretMode struct {
