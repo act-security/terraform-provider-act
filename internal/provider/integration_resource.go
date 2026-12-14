@@ -37,12 +37,13 @@ const (
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 type integrationConfigField struct {
-	attr         string
-	wire         string
-	description  string
-	validators   []validator.String
-	defaultValue string
-	optional     bool
+	attr            string
+	wire            string
+	description     string
+	validators      []validator.String
+	defaultValue    string
+	optional        bool
+	requiresReplace bool
 }
 
 type integrationSecretField struct {
@@ -145,6 +146,9 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 			attribute.PlanModifiers = []planmodifier.String{stringplanmodifier.UseStateForUnknown()}
 		default:
 			attribute.Required = true
+		}
+		if field.requiresReplace {
+			attribute.PlanModifiers = append(attribute.PlanModifiers, stringplanmodifier.RequiresReplace())
 		}
 		attributes[field.attr] = attribute
 	}

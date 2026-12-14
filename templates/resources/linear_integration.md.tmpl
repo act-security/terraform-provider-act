@@ -24,7 +24,7 @@ Rotating the client secret in Linear revokes the token Act minted from it. Run `
 
 {{ tffile .ExampleFile }}
 
-The integration `id` stays the same when you rotate the secret or change a setting.
+The integration `id` stays the same when you rotate the secret. Changing `client_id` or `auth_method` replaces the integration: Terraform removes it, which revokes the old app's token, and adds it again with a new `id`.
 
 ## Secrets
 
@@ -45,8 +45,6 @@ resource "act_linear_integration" "this" {
   client_secret = var.linear_client_secret
 }
 ```
-
-Changing `client_id` also sends the client secret again: Act checks the new app with the secret you configure and never reuses the stored one for it.
 
 `client_secret_updated_at` records when Act last stored a new value. If it moves without Terraform, for example after someone rotates the secret in the Act console, the next plan updates the integration in place and sends the configured value again, with a warning.
 

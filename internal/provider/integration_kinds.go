@@ -182,17 +182,19 @@ var linearIntegration = integrationKind{
 	description: "A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant.",
 	config: []integrationConfigField{
 		{
-			attr:         "auth_method",
-			wire:         "authMethod",
-			description:  "How Act signs in to Linear. Only `Client credentials` (default) can be set from Terraform; connecting by Linear sign-in happens in the Act console.",
-			validators:   []validator.String{stringvalidator.OneOf("Client credentials")},
-			defaultValue: "Client credentials",
+			attr:            "auth_method",
+			wire:            "authMethod",
+			description:     "How Act signs in to Linear. Only `Client credentials` (default) can be set from Terraform; connecting by Linear sign-in happens in the Act console. Changing it replaces the integration.",
+			validators:      []validator.String{stringvalidator.OneOf("Client credentials")},
+			defaultValue:    "Client credentials",
+			requiresReplace: true,
 		},
 		{
-			attr:        "client_id",
-			wire:        "oauthClientId",
-			description: "The client ID of your private Linear app. Changing it sends the client secret again.",
-			validators:  []validator.String{stringvalidator.LengthBetween(1, maxClientIDLength)},
+			attr:            "client_id",
+			wire:            "oauthClientId",
+			description:     "The client ID of your private Linear app. Changing it replaces the integration: Act revokes the old app's token and connects the new app.",
+			validators:      []validator.String{stringvalidator.LengthBetween(1, maxClientIDLength)},
+			requiresReplace: true,
 		},
 	},
 	secret: integrationSecretField{

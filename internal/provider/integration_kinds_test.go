@@ -55,8 +55,8 @@ var pastedKeyKinds = []pastedKeyKind{
 		importID:     "linear",
 		secretAttr:   "client_secret",
 		first:        map[string]string{"client_id": "private-app-1"},
-		changed:      map[string]string{"client_id": "private-app-2"},
-		wantConfig:   map[string]string{"authMethod": "Client credentials", "oauthClientId": "private-app-2"},
+		changed:      map[string]string{"client_id": "private-app-1"},
+		wantConfig:   map[string]string{"authMethod": "Client credentials", "oauthClientId": "private-app-1"},
 	},
 }
 
@@ -107,7 +107,7 @@ func TestPastedKeyIntegrationsLifecycle(t *testing.T) {
 						PlanOnly: true,
 					},
 					{
-						Config: kind.writeOnly(kind.changed, "second-secret", 1),
+						Config: kind.writeOnly(kind.changed, "second-secret", 2),
 						ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 							plancheck.ExpectResourceAction(kind.address(), plancheck.ResourceActionUpdate),
 						}},
@@ -135,6 +135,39 @@ func TestPastedKeyIntegrationsLifecycle(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestLinearIntegrationIsReplacedWhenItsAppChanges(t *testing.T) {
+	s := fakeapi.Start(t)
+	s.Setenv(t)
+	linear := pastedKeyKinds[1]
+	var firstID string
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories(),
+		Steps: []resource.TestStep{
+			{
+				Config: linear.writeOnly(map[string]string{"client_id": "private-app-1"}, "first-secret", 1),
+				Check:  captureID(linear.address(), &firstID),
+			},
+			{
+				Config: linear.writeOnly(map[string]string{"client_id": "private-app-2"}, "second-secret", 1),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(linear.address(), plancheck.ResourceActionReplace),
+				}},
+				Check: func(st *terraform.State) error {
+					id := st.RootModule().Resources[linear.address()].Primary.ID
+					if id == firstID {
+						return fmt.Errorf("the integration kept id %q, want a new installation for the new app", id)
+					}
+					if got, _ := s.IntegrationConfig(id); got["oauthClientId"] != "private-app-2" {
+						return fmt.Errorf("Act holds settings %v, want the new app", got)
+					}
+					return nil
+				},
+			},
+		},
+	})
 }
 
 func splunkWithTLS(tls string) string {
