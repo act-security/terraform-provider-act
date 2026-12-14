@@ -34,6 +34,8 @@ var installableIntegrationTypes = []gen.InstallableIntegrationType{
 	gen.InstallableIntegrationTypeLinear,
 }
 
+var linearPrivateAppWire = wireNameOf(gen.IntegrationSecrets{OauthClientSecret: new(string)})
+
 var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields{
 	gen.InstallableIntegrationTypeSlack: {secret: "botToken"},
 	gen.InstallableIntegrationTypeJira:  {config: []string{"baseUrl", "email"}, secret: "apiToken"},
@@ -44,7 +46,7 @@ var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields
 		secret:   "hecToken",
 	},
 	gen.InstallableIntegrationTypeCortexCloud: {config: []string{"apiUrl", "apiKeyId", "securityLevel"}, secret: "apiKey"},
-	gen.InstallableIntegrationTypeLinear:      {config: []string{"authMethod", "oauthClientId"}, secret: "oauthClientSecret"},
+	gen.InstallableIntegrationTypeLinear:      {config: []string{"authMethod", "oauthClientId"}, secret: linearPrivateAppWire},
 }
 
 var integrationDisplayNames = map[gen.IntegrationType]string{
@@ -331,6 +333,13 @@ func configMap(config *gen.IntegrationConfig) map[string]string {
 
 func secretOf(secrets *gen.IntegrationSecrets, name string) string {
 	return wireValues(secrets)[name]
+}
+
+func wireNameOf(secrets gen.IntegrationSecrets) string {
+	for name := range wireValues(&secrets) {
+		return name
+	}
+	return ""
 }
 
 func wireValues(body any) map[string]string {
