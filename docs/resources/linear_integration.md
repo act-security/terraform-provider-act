@@ -16,7 +16,7 @@ A Linear integration, connected with the client credentials of a private Linear 
 3. Copy the client ID into `client_id` and the client secret into `client_secret_wo` (or `client_secret`).
 4. Act asks for `read` and `issues:create`. The app's token reaches every public team; to let Act file issues in a private team, give the app access to that team on the app's page in Linear.
 
-Act checks the connection before it saves anything, so an apply with credentials Linear rejects fails and changes nothing. Linear status is read live, so no webhook is needed.
+Act checks the connection before it creates the integration, so an apply with credentials Linear rejects fails and creates nothing. Act keeps the rejected settings and client secret encrypted for support diagnostics, and removes them when a later install succeeds. Linear status is read live, so no webhook is needed.
 
 Rotating the client secret in Linear revokes the token Act minted from it. Run `terraform apply` with the new secret right after you rotate it.
 
