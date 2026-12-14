@@ -82,7 +82,7 @@ resource "act_linear_integration" "this" {
 - `display_name` (String) The name Act shows for the integration.
 - `health_note` (String) What to do about an unhealthy connection. Null while connected.
 - `health_reason` (String) Why the connection is unhealthy, when Act reports a reason. Null while connected.
-- `id` (String) The installation ID. It stays the same when you rotate `client_secret` or change a setting, so notification rules can reference it.
+- `id` (String) The installation ID. It stays the same when you rotate `client_secret` or change a setting other than `auth_method` and `client_id`, so notification rules can reference it.
 - `status` (String) The connection status: `connected`, `pending`, `error` or `disconnected`.
 
 ## Import

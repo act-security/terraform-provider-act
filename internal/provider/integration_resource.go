@@ -74,7 +74,20 @@ var (
 	_ resource.ResourceWithConfigValidators = (*integrationResource)(nil)
 )
 
-func (k integrationKind) secretWO() string        { return k.secret.attr + "_wo" }
+func (k integrationKind) secretWO() string { return k.secret.attr + "_wo" }
+
+func (k integrationKind) inPlaceSettings() string {
+	var replacing []string
+	for _, field := range k.config {
+		if field.requiresReplace {
+			replacing = append(replacing, "`"+field.attr+"`")
+		}
+	}
+	if len(replacing) == 0 {
+		return "a setting"
+	}
+	return "a setting other than " + strings.Join(replacing, " and ")
+}
 func (k integrationKind) secretWOVersion() string { return k.secret.attr + "_wo_version" }
 func (k integrationKind) secretUpdatedAt() string { return k.secret.attr + "_updated_at" }
 
@@ -86,7 +99,7 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 	k := r.kind
 	attributes := map[string]schema.Attribute{
 		"id": schema.StringAttribute{
-			MarkdownDescription: "The installation ID. It stays the same when you rotate `" + k.secret.attr + "` or change a setting, so notification rules can reference it.",
+			MarkdownDescription: "The installation ID. It stays the same when you rotate `" + k.secret.attr + "` or change " + k.inPlaceSettings() + ", so notification rules can reference it.",
 			Computed:            true,
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 		},

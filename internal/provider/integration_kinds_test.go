@@ -62,6 +62,20 @@ var pastedKeyKinds = []pastedKeyKind{
 
 func (k pastedKeyKind) address() string { return k.resourceType + ".this" }
 
+func (k pastedKeyKind) plainSecret(config map[string]string, secret string) string {
+	body := ""
+	for _, attr := range slices.Sorted(maps.Keys(config)) {
+		body += fmt.Sprintf("  %s = %q\n", attr, config[attr])
+	}
+	return requiredProviders + fmt.Sprintf(`
+provider "act" {}
+
+resource %q "this" {
+%s  %s = %q
+}
+`, k.resourceType, body, k.secretAttr, secret)
+}
+
 func (k pastedKeyKind) writeOnly(config map[string]string, secret string, version int) string {
 	body := ""
 	for _, attr := range slices.Sorted(maps.Keys(config)) {
@@ -147,11 +161,11 @@ func TestLinearIntegrationIsReplacedWhenItsAppChanges(t *testing.T) {
 		ProtoV6ProviderFactories: factories(),
 		Steps: []resource.TestStep{
 			{
-				Config: linear.writeOnly(map[string]string{"client_id": "private-app-1"}, "first-secret", 1),
+				Config: linear.plainSecret(map[string]string{"client_id": "private-app-1"}, "first-secret"),
 				Check:  captureID(linear.address(), &firstID),
 			},
 			{
-				Config: linear.writeOnly(map[string]string{"client_id": "private-app-2"}, "second-secret", 1),
+				Config: linear.plainSecret(map[string]string{"client_id": "private-app-2"}, "second-secret"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(linear.address(), plancheck.ResourceActionReplace),
 				}},
