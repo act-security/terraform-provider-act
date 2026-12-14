@@ -2,14 +2,16 @@
 page_title: "act_slack_integration Resource - act"
 subcategory: ""
 description: |-
-  A Slack integration, connected with the bot token of a Slack app you create from the Act manifest. Act sends notifications to the channels a notification rule names. One per tenant.
+  A Slack integration connected with the bot token of a Slack app you created from the Act manifest. Act no longer creates these: connect Slack from the Act console under Settings > Integrations, and take a notification rule's integration_id from the act_slack_channel data source. An integration created earlier keeps working, and this resource can still import it, rotate its token and delete it.
 ---
 
 # act_slack_integration (Resource)
 
-A Slack integration, connected with the bot token of a Slack app you create from the Act manifest. Act sends notifications to the channels a notification rule names. One per tenant.
+A Slack integration connected with the bot token of a Slack app you created from the Act manifest. Act no longer creates these: connect Slack from the Act console under Settings > Integrations, and take a notification rule's `integration_id` from the `act_slack_channel` data source. An integration created earlier keeps working, and this resource can still import it, rotate its token and delete it.
 
-The Slack app must already exist in your workspace. Create it from the manifest shown in **Settings → Integrations → Slack** in the Act console, install it, and copy its Bot User OAuth Token. Act checks the connection before it saves anything, so an apply with credentials Slack rejects fails and changes nothing.
+Act now connects Slack only through its own Slack app, from **Settings → Integrations → Slack** in the Act console, and refuses to create a Slack integration from a bot token. This resource manages a Slack integration created that way earlier: import it, rotate its token and delete it. Act checks the connection before it saves a new token, so an apply with a token Slack rejects fails and changes nothing.
+
+For a Slack workspace connected in the Act console, a notification rule takes `integration_id` from the [`act_slack_channel`](https://registry.terraform.io/providers/act-security/act/latest/docs/data-sources/slack_channel) data source.
 
 ## Example Usage
 

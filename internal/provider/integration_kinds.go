@@ -33,7 +33,8 @@ var slackIntegration = integrationKind{
 	name:        "slack",
 	apiType:     apigen.InstallableIntegrationTypeSlack,
 	title:       "Slack",
-	description: "A Slack integration, connected with the bot token of a Slack app you create from the Act manifest. Act sends notifications to the channels a notification rule names. One per tenant.",
+	description: "A Slack integration connected with the bot token of a Slack app you created from the Act manifest. Act no longer creates these: connect Slack from the Act console under Settings > Integrations, and take a notification rule's `integration_id` from the `act_slack_channel` data source. An integration created earlier keeps working, and this resource can still import it, rotate its token and delete it.",
+	deprecation: "Act no longer creates Slack integrations from a bot token. Connect Slack from the Act console under Settings > Integrations, and take a notification rule's integration_id from the act_slack_channel data source.",
 	secret: integrationSecretField{
 		attr:        "bot_token",
 		wire:        "botToken",

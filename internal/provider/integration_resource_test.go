@@ -63,12 +63,19 @@ func captureID(address string, into *string) resource.TestCheckFunc {
 func TestSlackIntegrationWriteOnlyLifecycle(t *testing.T) {
 	s := fakeapi.Start(t)
 	s.Setenv(t)
-	var id string
+	id := s.SeedIntegration("slack", "xoxb-pasted-in-the-console")
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories(),
 		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_11_0)},
 		Steps: []resource.TestStep{
+			{
+				Config:             slackWriteOnly("xoxb-first", 1),
+				ResourceName:       slackAddress,
+				ImportState:        true,
+				ImportStateId:      "slack",
+				ImportStatePersist: true,
+			},
 			{
 				Config: slackWriteOnly("xoxb-first", 1),
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -78,7 +85,10 @@ func TestSlackIntegrationWriteOnlyLifecycle(t *testing.T) {
 					statecheck.ExpectKnownValue(slackAddress, tfjsonpath.New("bot_token_wo_version"), knownvalue.Int64Exact(1)),
 					statecheck.ExpectKnownValue(slackAddress, tfjsonpath.New("bot_token_updated_at"), knownvalue.NotNull()),
 				},
-				Check: resource.ComposeTestCheckFunc(noStoredValue("xoxb-first"), captureID(slackAddress, &id), func(*terraform.State) error {
+				Check: resource.ComposeTestCheckFunc(noStoredValue("xoxb-first"), func(st *terraform.State) error {
+					if st.RootModule().Resources[slackAddress].Primary.ID != id {
+						return fmt.Errorf("the first apply replaced the imported integration")
+					}
 					if got, _ := s.IntegrationSecret(id); got != "xoxb-first" {
 						return fmt.Errorf("Act holds %q, want the configured token", got)
 					}
@@ -129,11 +139,9 @@ func TestSlackIntegrationWriteOnlyLifecycle(t *testing.T) {
 				ImportStateVerifyIgnore: []string{"bot_token_wo_version"},
 			},
 			{
-				PreConfig: func() { s.DeleteIntegrationOutOfBand(id) },
-				Config:    slackWriteOnly("xoxb-second", 2),
-				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
-					plancheck.ExpectResourceAction(slackAddress, plancheck.ResourceActionCreate),
-				}},
+				PreConfig:   func() { s.DeleteIntegrationOutOfBand(id) },
+				Config:      slackWriteOnly("xoxb-second", 2),
+				ExpectError: regexp.MustCompile(`Act connects Slack only from the Act console`),
 			},
 		},
 	})
@@ -215,17 +223,22 @@ func TestIntegrationWriteErrors(t *testing.T) {
 		want   string
 	}{
 		{
+			name:   "a new Slack integration",
+			config: slackWriteOnly("xoxb-new", 1),
+			want:   `Act connects Slack only from the Act console`,
+		},
+		{
 			name: "second install of a type",
 			before: func(t *testing.T, s *fakeapi.Servers) {
 				t.Helper()
-				s.SeedIntegration("slack", "xoxb-existing")
+				s.SeedIntegration("jira", "jira-existing")
 			},
-			config: slackWriteOnly("xoxb-another", 1),
-			want:   `already has a Slack integration`,
+			config: jiraPlaintext("bot@acme.io", "jira-another"),
+			want:   `already has a Jira integration`,
 		},
 		{
 			name:   "rejected credentials",
-			config: slackWriteOnly(fakeapi.ConnectionCheckFailureTrigger, 1),
+			config: jiraPlaintext("bot@acme.io", fakeapi.ConnectionCheckFailureTrigger),
 			want:   `Act could not connect with these settings`,
 		},
 		{

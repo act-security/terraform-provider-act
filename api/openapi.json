@@ -11535,11 +11535,17 @@
           },
           "name": {
             "type": "string"
+          },
+          "integrationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Slack integration the channel was found in, for a Slack action."
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "integrationId"
         ]
       },
       "SlackChannelList": {
