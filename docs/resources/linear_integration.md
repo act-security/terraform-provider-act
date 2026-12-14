@@ -2,12 +2,12 @@
 page_title: "act_linear_integration Resource - act"
 subcategory: ""
 description: |-
-  A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant.
+  A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant. Linear integrations are in preview; the tenant needs them enabled.
 ---
 
 # act_linear_integration (Resource)
 
-A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant.
+A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant. Linear integrations are in preview; the tenant needs them enabled.
 
 ## Create the private Linear app
 
@@ -36,7 +36,7 @@ resource "act_linear_integration" "this" {
 }
 ```
 
-The integration `id` stays the same when you rotate the secret. Changing `client_id` or `auth_method` replaces the integration: Terraform removes it, which revokes the old app's token, and adds it again with a new `id`.
+The integration `id` stays the same when you rotate the secret. Changing `client_id` or `auth_method` replaces the integration: Terraform removes it, which revokes the old app's token, and adds it again with a new `id`. Check the new app's credentials before you change `client_id`: if Linear rejects them, the create fails and the tenant has no Linear integration until the next successful apply.
 
 ## Secrets
 
@@ -82,7 +82,7 @@ resource "act_linear_integration" "this" {
 - `display_name` (String) The name Act shows for the integration.
 - `health_note` (String) What to do about an unhealthy connection. Null while connected.
 - `health_reason` (String) Why the connection is unhealthy, when Act reports a reason. Null while connected.
-- `id` (String) The installation ID. It stays the same when you rotate `client_secret` or change a setting other than `auth_method` and `client_id`, so notification rules can reference it.
+- `id` (String) The installation ID. It stays the same when you rotate `client_secret`, so notification rules can reference it.
 - `status` (String) The connection status: `connected`, `pending`, `error` or `disconnected`.
 
 ## Import
@@ -94,3 +94,5 @@ terraform import act_linear_integration.this linear
 ```
 
 Import cannot read the secret. Set `client_secret` or `client_secret_wo` in the configuration; the first apply sends it once.
+
+An installation connected by Linear sign-in in the Act console has no `auth_method` or `client_id` to import, so the first plan after importing it replaces it with the private app.

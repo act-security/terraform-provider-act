@@ -175,18 +175,20 @@ var cortexCloudIntegration = integrationKind{
 	},
 }
 
+const linearPrivateAppAuthMethod = "Client credentials"
+
 var linearIntegration = integrationKind{
 	name:        "linear",
 	apiType:     apigen.InstallableIntegrationTypeLinear,
 	title:       "Linear",
-	description: "A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant.",
+	description: "A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant. Linear integrations are in preview; the tenant needs them enabled.",
 	config: []integrationConfigField{
 		{
 			attr:            "auth_method",
 			wire:            "authMethod",
 			description:     "How Act signs in to Linear. Only `Client credentials` (default) can be set from Terraform; connecting by Linear sign-in happens in the Act console. Changing it replaces the integration.",
-			validators:      []validator.String{stringvalidator.OneOf("Client credentials")},
-			defaultValue:    "Client credentials",
+			validators:      []validator.String{stringvalidator.OneOf(linearPrivateAppAuthMethod)},
+			defaultValue:    linearPrivateAppAuthMethod,
 			requiresReplace: true,
 		},
 		{

@@ -24,7 +24,7 @@ Rotating the client secret in Linear revokes the token Act minted from it. Run `
 
 {{ tffile .ExampleFile }}
 
-The integration `id` stays the same when you rotate the secret. Changing `client_id` or `auth_method` replaces the integration: Terraform removes it, which revokes the old app's token, and adds it again with a new `id`.
+The integration `id` stays the same when you rotate the secret. Changing `client_id` or `auth_method` replaces the integration: Terraform removes it, which revokes the old app's token, and adds it again with a new `id`. Check the new app's credentials before you change `client_id`: if Linear rejects them, the create fails and the tenant has no Linear integration until the next successful apply.
 
 ## Secrets
 
@@ -57,3 +57,5 @@ Import by integration ID, or by `linear`, since a tenant has at most one Linear 
 {{ codefile "shell" .ImportFile }}
 
 Import cannot read the secret. Set `client_secret` or `client_secret_wo` in the configuration; the first apply sends it once.
+
+An installation connected by Linear sign-in in the Act console has no `auth_method` or `client_id` to import, so the first plan after importing it replaces it with the private app.

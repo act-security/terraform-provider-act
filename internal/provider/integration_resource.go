@@ -74,22 +74,27 @@ var (
 	_ resource.ResourceWithConfigValidators = (*integrationResource)(nil)
 )
 
-func (k integrationKind) secretWO() string { return k.secret.attr + "_wo" }
+func (k integrationKind) secretWO() string        { return k.secret.attr + "_wo" }
+func (k integrationKind) secretWOVersion() string { return k.secret.attr + "_wo_version" }
+func (k integrationKind) secretUpdatedAt() string { return k.secret.attr + "_updated_at" }
 
-func (k integrationKind) inPlaceSettings() string {
+func (k integrationKind) inPlaceChanges() string {
+	rotate := "rotate `" + k.secret.attr + "`"
 	var replacing []string
 	for _, field := range k.config {
 		if field.requiresReplace {
 			replacing = append(replacing, "`"+field.attr+"`")
 		}
 	}
-	if len(replacing) == 0 {
-		return "a setting"
+	switch len(replacing) {
+	case 0:
+		return rotate + " or change a setting"
+	case len(k.config):
+		return rotate
+	default:
+		return rotate + " or change a setting other than " + strings.Join(replacing, " and ")
 	}
-	return "a setting other than " + strings.Join(replacing, " and ")
 }
-func (k integrationKind) secretWOVersion() string { return k.secret.attr + "_wo_version" }
-func (k integrationKind) secretUpdatedAt() string { return k.secret.attr + "_updated_at" }
 
 func (r *integrationResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.kind.name + "_integration"
@@ -99,7 +104,7 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 	k := r.kind
 	attributes := map[string]schema.Attribute{
 		"id": schema.StringAttribute{
-			MarkdownDescription: "The installation ID. It stays the same when you rotate `" + k.secret.attr + "` or change " + k.inPlaceSettings() + ", so notification rules can reference it.",
+			MarkdownDescription: "The installation ID. It stays the same when you " + k.inPlaceChanges() + ", so notification rules can reference it.",
 			Computed:            true,
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 		},
