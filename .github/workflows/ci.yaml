@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           cache: true
           experimental: true
@@ -95,7 +95,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           cache: true
           experimental: true
@@ -134,7 +134,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           cache: true
           experimental: true
@@ -168,7 +168,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           install_args: go goreleaser
           cache: true
@@ -213,7 +213,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           install_args: go terraform
           cache: true
@@ -260,7 +260,7 @@ jobs:
           persist-credentials: false
 
       - name: Install pinned toolchain
-        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           install_args: go terraform
           cache: true
