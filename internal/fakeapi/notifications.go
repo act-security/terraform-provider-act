@@ -164,6 +164,9 @@ type writeError struct {
 func (f *Fake) integrationTypeOf(id string) (gen.IntegrationType, bool) {
 	f.integrations.mu.Lock()
 	defer f.integrations.mu.Unlock()
+	if id != "" && id == f.integrations.actAppSlack {
+		return gen.IntegrationTypeSlack, true
+	}
 	stored, ok := f.integrations.byID[id]
 	if !ok {
 		return "", false
@@ -171,15 +174,19 @@ func (f *Fake) integrationTypeOf(id string) (gen.IntegrationType, bool) {
 	return stored.item.Type, true
 }
 
-func (f *Fake) slackIntegrationID() (string, bool) {
+func (f *Fake) slackIntegrationID(requested *string) (id string, needsReconnect, ok bool) {
 	f.integrations.mu.Lock()
 	defer f.integrations.mu.Unlock()
-	for id, stored := range f.integrations.byID {
-		if stored.item.Type == gen.IntegrationTypeSlack {
-			return id, true
+	for candidate, stored := range f.integrations.byID {
+		if stored.item.Type == gen.IntegrationTypeSlack && (requested == nil || *requested == candidate) {
+			return candidate, false, true
 		}
 	}
-	return "", false
+	actApp := f.integrations.actAppSlack
+	if actApp != "" && (requested == nil || *requested == actApp) {
+		return actApp, f.integrations.actAppReconnect, true
+	}
+	return "", false, false
 }
 
 func (f *Fake) normalizeActions(actions []gen.NotificationAction) ([]gen.NotificationAction, *writeError) {
@@ -419,8 +426,8 @@ func (s *apiServer) ListUsers(_ context.Context, req gen.ListUsersRequestObject)
 }
 
 func (s *apiServer) ListSlackChannels(_ context.Context, req gen.ListSlackChannelsRequestObject) (gen.ListSlackChannelsResponseObject, error) {
-	id, ok := s.fake.slackIntegrationID()
-	if !ok || (req.Params.IntegrationID != nil && *req.Params.IntegrationID != id) {
+	id, needsReconnect, ok := s.fake.slackIntegrationID(req.Params.IntegrationID)
+	if !ok {
 		e := envelope(gen.ErrorEnvelopeErrorCodeIntegrationNotConnected, "Slack is not connected")
 		details := map[string]any{"type": "slack"}
 		if req.Params.IntegrationID != nil {
@@ -429,10 +436,17 @@ func (s *apiServer) ListSlackChannels(_ context.Context, req gen.ListSlackChanne
 		e.Error.Details = &details
 		return gen.ListSlackChannels422JSONResponse(e), nil
 	}
+	if needsReconnect {
+		e := envelope(gen.ErrorEnvelopeErrorCodeIntegrationNotConnected, "Slack must be reconnected")
+		details := map[string]any{"type": "slack", "integrationId": id, "reason": "reconnect_required"}
+		e.Error.Details = &details
+		return gen.ListSlackChannels422JSONResponse(e), nil
+	}
 	needle := strings.ToLower(strings.TrimPrefix(req.Params.Name, "#"))
 	items := []gen.SlackChannel{}
 	for _, channel := range slackChannels {
 		if channel.ID == req.Params.Name || strings.ToLower(channel.Name) == needle {
+			channel.IntegrationID = id
 			items = append(items, channel)
 		}
 	}

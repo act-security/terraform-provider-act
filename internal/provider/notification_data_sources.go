@@ -104,7 +104,7 @@ func (d *slackChannelDataSource) Metadata(_ context.Context, req datasource.Meta
 
 func (d *slackChannelDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A Slack channel the tenant's Slack integration can post to, found by its exact name. Notification rules take channel IDs, not names.",
+		MarkdownDescription: "A Slack channel the tenant's Slack integration can post to, found by its exact name, with the integration that found it. Notification rules take channel IDs, not names.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				MarkdownDescription: "The channel name, with or without `#`, or a channel ID. Matched exactly, ignoring case.",
@@ -112,8 +112,9 @@ func (d *slackChannelDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 				Validators:          []validator.String{stringvalidator.LengthBetween(1, maxSlackChannelNameLength)},
 			},
 			"integration_id": schema.StringAttribute{
-				MarkdownDescription: "The Slack integration to search. Needed only when the tenant has more than one.",
+				MarkdownDescription: "The Slack integration to search. Needed only when the tenant has more than one. Set to the integration that found the channel, for a notification rule's `slack` block.",
 				Optional:            true,
+				Computed:            true,
 				Validators:          []validator.String{stringvalidator.RegexMatches(uuidPattern, "must be a lowercase UUID")},
 			},
 			"id":           schema.StringAttribute{MarkdownDescription: "The channel ID, such as `C05PLATGRD2`.", Computed: true},
@@ -131,8 +132,12 @@ func (d *slackChannelDataSource) Read(ctx context.Context, req datasource.ReadRe
 	channels, err := d.data.Client.FindSlackChannels(ctx, model.Name.ValueString(), model.IntegrationID.ValueStringPointer())
 	if err != nil {
 		var apiErr *client.APIError
+		if asAPIError(err, &apiErr) && apiErr.Code == "integration_not_connected" && apiErr.Detail("reason") == "reconnect_required" {
+			resp.Diagnostics.AddError("Slack must be reconnected", "Act's Slack app has not been approved to read channels yet. Reconnect Slack from the Act console under Settings > Integrations, then run Terraform again.")
+			return
+		}
 		if asAPIError(err, &apiErr) && apiErr.Code == "integration_not_connected" {
-			resp.Diagnostics.AddError("Slack is not connected", "This tenant has no connected Slack integration to search. Install one with act_slack_integration first.")
+			resp.Diagnostics.AddError("Slack is not connected", "This tenant has no connected Slack integration to search. Connect Slack from the Act console under Settings > Integrations first.")
 			return
 		}
 		notificationReadError(&resp.Diagnostics, "Looking up the Slack channel failed", err)
@@ -153,6 +158,9 @@ func (d *slackChannelDataSource) Read(ctx context.Context, req datasource.ReadRe
 	}
 	model.ID = types.StringValue(channels[0].ID)
 	model.ChannelName = types.StringValue(channels[0].Name)
+	if channels[0].IntegrationID != "" {
+		model.IntegrationID = types.StringValue(channels[0].IntegrationID)
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &model)...)
 }
 

@@ -1705,8 +1705,11 @@ type PrincipalKind string
 
 // SlackChannel defines model for SlackChannel.
 type SlackChannel struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID string `json:"id"`
+
+	// IntegrationID The Slack integration the channel was found in, for a Slack action.
+	IntegrationID string `json:"integrationId"`
+	Name          string `json:"name"`
 }
 
 // SlackChannelList defines model for SlackChannelList.

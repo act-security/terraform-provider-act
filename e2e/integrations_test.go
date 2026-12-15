@@ -25,10 +25,11 @@ type integrationUnderTest struct {
 
 var integrationsUnderTest = []integrationUnderTest{
 	{
-		resourceType: "act_slack_integration",
-		secretAttr:   "bot_token",
-		first:        "xoxb-e2e-first-token",
-		second:       "xoxb-e2e-second-token",
+		resourceType: "act_jira_integration",
+		secretAttr:   "api_token",
+		settings:     "  base_url = \"https://acme.atlassian.net\"\n  email    = \"bot@acme.io\"\n",
+		first:        "e2e-first-jira-token",
+		second:       "e2e-second-jira-token",
 	},
 	{
 		resourceType: "act_cortex_cloud_integration",

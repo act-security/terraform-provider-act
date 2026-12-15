@@ -58,6 +58,7 @@ type integrationKind struct {
 	apiType     apigen.InstallableIntegrationType
 	title       string
 	description string
+	deprecation string
 	config      []integrationConfigField
 	secret      integrationSecretField
 }
@@ -170,7 +171,7 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 		}
 		attributes[field.attr] = attribute
 	}
-	resp.Schema = schema.Schema{MarkdownDescription: k.description, Attributes: attributes}
+	resp.Schema = schema.Schema{MarkdownDescription: k.description, DeprecationMessage: k.deprecation, Attributes: attributes}
 }
 
 func (r *integrationResource) ConfigValidators(context.Context) []resource.ConfigValidator {
@@ -481,6 +482,8 @@ func (r *integrationResource) addWriteError(diags *diag.Diagnostics, action stri
 	case apiErr.Status == http.StatusConflict && apiErr.Code == "already_exists":
 		existing := apiErr.Detail("integrationId")
 		diags.AddError(summary, fmt.Sprintf("This tenant already has a %s integration (%s). A tenant has at most one per type. Import it instead:\n\n  terraform import act_%s_integration.<name> %s", r.kind.title, existing, r.kind.name, existing))
+	case apiErr.Code == "invalid_request" && apiErr.Detail("reason") == "connect_in_console":
+		diags.AddError(summary, fmt.Sprintf("Act connects %s only from the Act console now: open Settings > Integrations and connect it there. A notification rule takes its integration_id from the act_%s_channel data source.", r.kind.title, r.kind.name))
 	case apiErr.Code == "connection_check_failed":
 		diags.AddError(summary, "Act could not connect with these settings, so nothing changed. "+apiErr.Detail("note"))
 	case apiErr.Code == "invalid_request":
