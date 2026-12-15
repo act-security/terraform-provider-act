@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.5](https://github.com/act-security/terraform-provider-act/compare/v0.3.4...v0.3.5) (2026-12-15)
+
+
+### Features
+
+* find the Slack integration of a channel and stop creating Slack from a bot token ([#31](https://github.com/act-security/terraform-provider-act/issues/31)) ([ddc6917](https://github.com/act-security/terraform-provider-act/commit/ddc69173931e8d6cc7a9b82f7b2226a42efe2204))
+* manage Linear integrations connected with a private app's client credentials ([#30](https://github.com/act-security/terraform-provider-act/issues/30)) ([b374296](https://github.com/act-security/terraform-provider-act/commit/b374296a0ed734b1473740750ad5619ecb4eea65))
+
 ## [0.3.4](https://github.com/act-security/terraform-provider-act/compare/v0.3.3...v0.3.4) (2026-11-23)
 
 
