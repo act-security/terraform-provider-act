@@ -107,7 +107,7 @@ func actionBlocks() map[string]schema.Block {
 			Validators:          []validator.List{listvalidator.SizeAtMost(1)},
 			NestedObject: schema.NestedBlockObject{Attributes: map[string]schema.Attribute{
 				"integration_id": schema.StringAttribute{
-					MarkdownDescription: "The ID of the Slack integration, from `act_slack_integration` or the `act_integration` data source.",
+					MarkdownDescription: "The ID of the Slack integration: `integration_id` of the `act_slack_channel` data source, or `id` of an `act_slack_integration` created from a bot token.",
 					Required:            true,
 					Validators:          []validator.String{stringvalidator.RegexMatches(uuidPattern, "must be a lowercase UUID")},
 				},

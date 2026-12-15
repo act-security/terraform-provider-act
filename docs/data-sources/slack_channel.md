@@ -2,12 +2,12 @@
 page_title: "act_slack_channel Data Source - act"
 subcategory: ""
 description: |-
-  A Slack channel the tenant's Slack integration can post to, found by its exact name. Notification rules take channel IDs, not names.
+  A Slack channel the tenant's Slack integration can post to, found by its exact name, with the integration that found it. Notification rules take channel IDs, not names.
 ---
 
 # act_slack_channel (Data Source)
 
-A Slack channel the tenant's Slack integration can post to, found by its exact name. Notification rules take channel IDs, not names.
+A Slack channel the tenant's Slack integration can post to, found by its exact name, with the integration that found it. Notification rules take channel IDs, not names.
 
 The lookup fails when no channel matches and when more than one does. A private channel is visible only after the Act Slack app is invited to it.
 
@@ -32,7 +32,7 @@ output "security_channel_id" {
 
 ### Optional
 
-- `integration_id` (String) The Slack integration to search. Needed only when the tenant has more than one.
+- `integration_id` (String) The Slack integration to search. Needed only when the tenant has more than one. Set to the integration that found the channel, for a notification rule's `slack` block.
 
 ### Read-Only
 

@@ -22,7 +22,7 @@ resource "act_notification_rule" "simulations" {
   }
 
   slack {
-    integration_id = act_slack_integration.this.id
+    integration_id = data.act_slack_channel.security.integration_id
     channel_ids    = [data.act_slack_channel.security.id]
   }
 

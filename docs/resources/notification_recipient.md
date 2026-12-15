@@ -20,14 +20,18 @@ data "act_user" "lee" {
   email = "lee@example.com"
 }
 
+data "act_slack_channel" "platform" {
+  name = "#platform"
+}
+
 resource "act_notification_recipient" "platform" {
   name     = "Platform team"
   user_ids = [data.act_user.lee.id]
   emails   = ["platform@example.com"]
 
   slack_channel {
-    integration_id = act_slack_integration.this.id
-    channel_id     = "C05PLATGRD2"
+    integration_id = data.act_slack_channel.platform.integration_id
+    channel_id     = data.act_slack_channel.platform.id
   }
 }
 ```
@@ -67,7 +71,7 @@ When Act adds member types this provider version does not know, `min_client_revi
 Required:
 
 - `channel_id` (String) The Slack channel ID, such as `C05PLATGRD2`, from the `act_slack_channel` data source.
-- `integration_id` (String) The Slack integration, from `act_slack_integration` or the `act_integration` data source.
+- `integration_id` (String) The Slack integration: `integration_id` of the `act_slack_channel` data source, or `id` of an `act_slack_integration` created from a bot token.
 
 
 <a id="nestedatt--members"></a>

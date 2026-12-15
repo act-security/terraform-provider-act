@@ -61,9 +61,11 @@ type storedIntegration struct {
 }
 
 type integrationStore struct {
-	mu          sync.Mutex
-	byID        map[string]*storedIntegration
-	idempotency map[string]idempotentCreate
+	mu              sync.Mutex
+	byID            map[string]*storedIntegration
+	idempotency     map[string]idempotentCreate
+	actAppSlack     string
+	actAppReconnect bool
 }
 
 type idempotentCreate struct {
@@ -214,6 +216,9 @@ func (s *apiServer) CreateIntegration(_ context.Context, req gen.CreateIntegrati
 			}
 			return gen.CreateIntegration201JSONResponse{Body: previous.response, Headers: gen.CreateIntegration201ResponseHeaders{ETag: previous.etag}}, nil
 		}
+	}
+	if body.Type == gen.InstallableIntegrationTypeSlack {
+		return gen.CreateIntegration400JSONResponse(invalid("type", "connect_in_console")), nil
 	}
 	fields, ok := integrationTypeFields[body.Type]
 	if !ok {
@@ -391,4 +396,17 @@ func (f *Fake) SeedIntegration(kind, secret string) string {
 	}
 	f.integrations.byID[stored.item.ID] = stored
 	return stored.item.ID
+}
+
+func (f *Fake) ConnectSlackThroughActApp() string {
+	f.integrations.mu.Lock()
+	defer f.integrations.mu.Unlock()
+	f.integrations.actAppSlack = randomUUID()
+	return f.integrations.actAppSlack
+}
+
+func (f *Fake) RequireSlackReconnect() {
+	f.integrations.mu.Lock()
+	defer f.integrations.mu.Unlock()
+	f.integrations.actAppReconnect = true
 }

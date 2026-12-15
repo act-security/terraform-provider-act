@@ -489,7 +489,7 @@ resource "act_notification_rule" "this" {
 func TestNotificationDataSources(t *testing.T) {
 	s := fakeapi.Start(t)
 	s.Setenv(t)
-	s.SeedIntegration("slack", "xoxb-seeded")
+	slackID := s.SeedIntegration("slack", "xoxb-seeded")
 
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories(),
@@ -523,6 +523,7 @@ data "act_notification_event_types" "all" {}
 					statecheck.ExpectKnownValue("data.act_user.sam", tfjsonpath.New("name"), knownvalue.Null()),
 					statecheck.ExpectKnownValue("data.act_slack_channel.by_name", tfjsonpath.New("id"), knownvalue.StringExact(fakeapi.SlackChannelSecurityID)),
 					statecheck.ExpectKnownValue("data.act_slack_channel.by_name", tfjsonpath.New("channel_name"), knownvalue.StringExact(fakeapi.SlackChannelSecurityName)),
+					statecheck.ExpectKnownValue("data.act_slack_channel.by_name", tfjsonpath.New("integration_id"), knownvalue.StringExact(slackID)),
 					statecheck.ExpectKnownValue("data.act_slack_channel.by_id", tfjsonpath.New("channel_name"), knownvalue.StringExact(fakeapi.SlackChannelPlatformName)),
 					statecheck.ExpectKnownValue("data.act_notification_event_types.all", tfjsonpath.New("event_types"), knownvalue.ListSizeExact(4)),
 					statecheck.ExpectKnownValue("data.act_notification_event_types.all", tfjsonpath.New("event_types").AtSliceIndex(2).AtMapKey("condition_fields").AtSliceIndex(0), knownvalue.ObjectExact(map[string]knownvalue.Check{
@@ -572,6 +573,60 @@ data "act_slack_channel" "alerts" {
 }
 `,
 			ExpectError: regexp.MustCompile(`Slack is not connected`),
+		}},
+	})
+}
+
+func TestSlackConnectedThroughTheActAppPostsRuleChannels(t *testing.T) {
+	s := fakeapi.Start(t)
+	s.Setenv(t)
+	actAppID := s.ConnectSlackThroughActApp()
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories(),
+		Steps: []resource.TestStep{{
+			Config: requiredProviders + `
+provider "act" {}
+
+data "act_slack_channel" "alerts" {
+  name = "security-alerts"
+}
+
+resource "act_notification_rule" "this" {
+  name        = "Simulations"
+  event_types = ["simulation.finished"]
+
+  slack {
+    integration_id = data.act_slack_channel.alerts.integration_id
+    channel_ids    = [data.act_slack_channel.alerts.id]
+  }
+}
+`,
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue("data.act_slack_channel.alerts", tfjsonpath.New("integration_id"), knownvalue.StringExact(actAppID)),
+				statecheck.ExpectKnownValue(ruleAddress, tfjsonpath.New("slack").AtSliceIndex(0).AtMapKey("integration_id"), knownvalue.StringExact(actAppID)),
+			},
+		}},
+	})
+}
+
+func TestSlackChannelAsksToReconnectTheActApp(t *testing.T) {
+	s := fakeapi.Start(t)
+	s.Setenv(t)
+	s.ConnectSlackThroughActApp()
+	s.RequireSlackReconnect()
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories(),
+		Steps: []resource.TestStep{{
+			Config: requiredProviders + `
+provider "act" {}
+
+data "act_slack_channel" "alerts" {
+  name = "security-alerts"
+}
+`,
+			ExpectError: regexp.MustCompile(`Slack must be reconnected`),
 		}},
 	})
 }

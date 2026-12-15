@@ -38,7 +38,7 @@ resource "act_notification_rule" "simulations" {
   }
 
   slack {
-    integration_id = act_slack_integration.this.id
+    integration_id = data.act_slack_channel.security.integration_id
     channel_ids    = [data.act_slack_channel.security.id]
   }
 
@@ -108,7 +108,7 @@ Required:
 Required:
 
 - `channel_ids` (Set of String) The Slack channel IDs to post to, up to 50, such as `C05PLATGRD2`. Act does not take channel names; look an ID up with the `act_slack_channel` data source.
-- `integration_id` (String) The ID of the Slack integration, from `act_slack_integration` or the `act_integration` data source.
+- `integration_id` (String) The ID of the Slack integration: `integration_id` of the `act_slack_channel` data source, or `id` of an `act_slack_integration` created from a bot token.
 
 ## Import
 
