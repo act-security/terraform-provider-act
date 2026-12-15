@@ -27,6 +27,7 @@ const (
 	maxSecretLength         = 4096
 	maxCertificateLength    = 32 * 1024
 	maxCortexAPIKeyIDDigits = 64
+	maxClientIDLength       = 256
 )
 
 var slackIntegration = integrationKind{
@@ -175,6 +176,38 @@ var cortexCloudIntegration = integrationKind{
 	},
 }
 
+const linearPrivateAppAuthMethod = "Client credentials"
+
+var linearIntegration = integrationKind{
+	name:        "linear",
+	apiType:     apigen.InstallableIntegrationTypeLinear,
+	title:       "Linear",
+	description: "A Linear integration, connected with the client credentials of a private Linear app you create. Act mints its own access token from them, renews it before it expires, and creates and tracks Linear issues for its findings. One per tenant. Linear integrations are in preview; the tenant needs them enabled.",
+	config: []integrationConfigField{
+		{
+			attr:            "auth_method",
+			wire:            "authMethod",
+			description:     "How Act signs in to Linear. Only `Client credentials` (default) can be set from Terraform; connecting by Linear sign-in happens in the Act console. Changing it replaces the integration.",
+			validators:      []validator.String{stringvalidator.OneOf(linearPrivateAppAuthMethod)},
+			defaultValue:    linearPrivateAppAuthMethod,
+			requiresReplace: true,
+		},
+		{
+			attr:            "client_id",
+			wire:            "oauthClientId",
+			description:     "The client ID of your private Linear app. Changing it replaces the integration: Act revokes the old app's token and connects the new app.",
+			validators:      []validator.String{stringvalidator.LengthBetween(1, maxClientIDLength)},
+			requiresReplace: true,
+		},
+	},
+	secret: integrationSecretField{
+		attr:        "client_secret",
+		wire:        "oauthClientSecret",
+		description: "The client secret of your private Linear app.",
+		validators:  []validator.String{stringvalidator.LengthBetween(1, maxSecretLength)},
+	},
+}
+
 func NewSlackIntegrationResource() resource.Resource {
 	return &integrationResource{kind: slackIntegration}
 }
@@ -191,6 +224,10 @@ func NewSplunkIntegrationResource() resource.Resource {
 
 func NewCortexCloudIntegrationResource() resource.Resource {
 	return &integrationResource{kind: cortexCloudIntegration}
+}
+
+func NewLinearIntegrationResource() resource.Resource {
+	return &integrationResource{kind: linearIntegration}
 }
 
 func apigenEmail(value string) openapi_types.Email {

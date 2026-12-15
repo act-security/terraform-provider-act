@@ -37,12 +37,13 @@ const (
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 type integrationConfigField struct {
-	attr         string
-	wire         string
-	description  string
-	validators   []validator.String
-	defaultValue string
-	optional     bool
+	attr            string
+	wire            string
+	description     string
+	validators      []validator.String
+	defaultValue    string
+	optional        bool
+	requiresReplace bool
 }
 
 type integrationSecretField struct {
@@ -78,6 +79,24 @@ func (k integrationKind) secretWO() string        { return k.secret.attr + "_wo"
 func (k integrationKind) secretWOVersion() string { return k.secret.attr + "_wo_version" }
 func (k integrationKind) secretUpdatedAt() string { return k.secret.attr + "_updated_at" }
 
+func (k integrationKind) inPlaceChanges() string {
+	rotate := "rotate `" + k.secret.attr + "`"
+	var replacing []string
+	for _, field := range k.config {
+		if field.requiresReplace {
+			replacing = append(replacing, "`"+field.attr+"`")
+		}
+	}
+	switch len(replacing) {
+	case 0:
+		return rotate + " or change a setting"
+	case len(k.config):
+		return rotate
+	default:
+		return rotate + " or change a setting other than " + strings.Join(replacing, " and ")
+	}
+}
+
 func (r *integrationResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.kind.name + "_integration"
 }
@@ -86,7 +105,7 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 	k := r.kind
 	attributes := map[string]schema.Attribute{
 		"id": schema.StringAttribute{
-			MarkdownDescription: "The installation ID. It stays the same when you rotate `" + k.secret.attr + "` or change a setting, so notification rules can reference it.",
+			MarkdownDescription: "The installation ID. It stays the same when you " + k.inPlaceChanges() + ", so notification rules can reference it.",
 			Computed:            true,
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 		},
@@ -146,6 +165,9 @@ func (r *integrationResource) Schema(_ context.Context, _ resource.SchemaRequest
 			attribute.PlanModifiers = []planmodifier.String{stringplanmodifier.UseStateForUnknown()}
 		default:
 			attribute.Required = true
+		}
+		if field.requiresReplace {
+			attribute.PlanModifiers = append(attribute.PlanModifiers, stringplanmodifier.RequiresReplace())
 		}
 		attributes[field.attr] = attribute
 	}

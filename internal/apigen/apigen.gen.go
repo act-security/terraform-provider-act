@@ -349,6 +349,8 @@ func (e GcpDeploymentMethod) Valid() bool {
 const (
 	InstallableIntegrationTypeCortexCloud InstallableIntegrationType = "cortex-cloud"
 	InstallableIntegrationTypeJira        InstallableIntegrationType = "jira"
+	InstallableIntegrationTypeLinear      InstallableIntegrationType = "linear"
+	InstallableIntegrationTypeServicenow  InstallableIntegrationType = "servicenow"
 	InstallableIntegrationTypeSlack       InstallableIntegrationType = "slack"
 	InstallableIntegrationTypeSplunk      InstallableIntegrationType = "splunk"
 	InstallableIntegrationTypeWiz         InstallableIntegrationType = "wiz"
@@ -360,6 +362,10 @@ func (e InstallableIntegrationType) Valid() bool {
 	case InstallableIntegrationTypeCortexCloud:
 		return true
 	case InstallableIntegrationTypeJira:
+		return true
+	case InstallableIntegrationTypeLinear:
+		return true
+	case InstallableIntegrationTypeServicenow:
 		return true
 	case InstallableIntegrationTypeSlack:
 		return true
@@ -384,6 +390,30 @@ func (e IntegrationChangeSource) Valid() bool {
 	case IntegrationChangeSourceAPI:
 		return true
 	case IntegrationChangeSourceUI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IntegrationConfigAuthMethod.
+const (
+	IntegrationConfigAuthMethodBasic                  IntegrationConfigAuthMethod = "Basic"
+	IntegrationConfigAuthMethodClientCredentials      IntegrationConfigAuthMethod = "Client credentials"
+	IntegrationConfigAuthMethodOAuthClientCredentials IntegrationConfigAuthMethod = "OAuth client credentials"
+	IntegrationConfigAuthMethodOAuthPasswordGrant     IntegrationConfigAuthMethod = "OAuth password grant"
+)
+
+// Valid indicates whether the value is a known member of the IntegrationConfigAuthMethod enum.
+func (e IntegrationConfigAuthMethod) Valid() bool {
+	switch e {
+	case IntegrationConfigAuthMethodBasic:
+		return true
+	case IntegrationConfigAuthMethodClientCredentials:
+		return true
+	case IntegrationConfigAuthMethodOAuthClientCredentials:
+		return true
+	case IntegrationConfigAuthMethodOAuthPasswordGrant:
 		return true
 	default:
 		return false
@@ -419,6 +449,8 @@ const (
 	IntegrationTypeCortexCloud IntegrationType = "cortex-cloud"
 	IntegrationTypeEmail       IntegrationType = "email"
 	IntegrationTypeJira        IntegrationType = "jira"
+	IntegrationTypeLinear      IntegrationType = "linear"
+	IntegrationTypeServicenow  IntegrationType = "servicenow"
 	IntegrationTypeSlack       IntegrationType = "slack"
 	IntegrationTypeSplunk      IntegrationType = "splunk"
 	IntegrationTypeWiz         IntegrationType = "wiz"
@@ -432,6 +464,10 @@ func (e IntegrationType) Valid() bool {
 	case IntegrationTypeEmail:
 		return true
 	case IntegrationTypeJira:
+		return true
+	case IntegrationTypeLinear:
+		return true
+	case IntegrationTypeServicenow:
 		return true
 	case IntegrationTypeSlack:
 		return true
@@ -617,17 +653,14 @@ func (e SplunkTLSHostnameCheck) Valid() bool {
 
 // Defines values for SplunkTLSVerification.
 const (
-	SplunkTLSVerificationNone            SplunkTLSVerification = "none"
-	SplunkTLSVerificationSplunkDefaultCa SplunkTLSVerification = "splunk_default_ca"
-	SplunkTLSVerificationVerify          SplunkTLSVerification = "verify"
+	SplunkTLSVerificationNone   SplunkTLSVerification = "none"
+	SplunkTLSVerificationVerify SplunkTLSVerification = "verify"
 )
 
 // Valid indicates whether the value is a known member of the SplunkTLSVerification enum.
 func (e SplunkTLSVerification) Valid() bool {
 	switch e {
 	case SplunkTLSVerificationNone:
-		return true
-	case SplunkTLSVerificationSplunkDefaultCa:
 		return true
 	case SplunkTLSVerificationVerify:
 		return true
@@ -709,9 +742,18 @@ type AwsDeployment struct {
 	ExternalIDKeyVersion *int             `json:"externalIdKeyVersion"`
 	ExternalIDSource     ExternalIDSource `json:"externalIdSource"`
 	ID                   string           `json:"id"`
-	Name                 string           `json:"name"`
-	Organization         *AwsOrganization `json:"organization"`
-	RoleArn              *string          `json:"roleArn"`
+
+	// ManagementPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated
+	ManagementPermissionsBoundaryPolicy *string `json:"managementPermissionsBoundaryPolicy"`
+
+	// MemberPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account
+	MemberPermissionsBoundaryPolicy *string          `json:"memberPermissionsBoundaryPolicy"`
+	Name                            string           `json:"name"`
+	Organization                    *AwsOrganization `json:"organization"`
+
+	// PermissionsBoundaryPolicy Deprecated: the management policy; use managementPermissionsBoundaryPolicy
+	PermissionsBoundaryPolicy *string `json:"permissionsBoundaryPolicy"`
+	RoleArn                   *string `json:"roleArn"`
 
 	// Status pending_consent: Azure only, waiting for an Entra admin to approve Act in the directory
 	Status          DeploymentStatus    `json:"status"`
@@ -722,16 +764,25 @@ type AwsDeployment struct {
 
 // AwsDeploymentCreate An AWS account or organization to connect. The deployment id comes from GET /v1/onboarding/aws. Act verifies the role before it stores anything.
 type AwsDeploymentCreate struct {
-	AccountID            *string               `json:"accountId,omitempty"`
-	AllowedRegions       *[]string             `json:"allowedRegions,omitempty"`
-	DeletionProtection   *bool                 `json:"deletionProtection,omitempty"`
-	DeploymentID         string                `json:"deploymentId"`
-	DeploymentMethod     *AwsDeploymentMethod  `json:"deploymentMethod,omitempty"`
-	DisabledCapabilities *[]AwsCapability      `json:"disabledCapabilities,omitempty"`
-	ExternalIDKeyVersion *int                  `json:"externalIdKeyVersion,omitempty"`
-	Name                 *string               `json:"name,omitempty"`
-	Organization         *AwsOrganizationInput `json:"organization,omitempty"`
-	RoleArn              string                `json:"roleArn"`
+	AccountID            *string              `json:"accountId,omitempty"`
+	AllowedRegions       *[]string            `json:"allowedRegions,omitempty"`
+	DeletionProtection   *bool                `json:"deletionProtection,omitempty"`
+	DeploymentID         string               `json:"deploymentId"`
+	DeploymentMethod     *AwsDeploymentMethod `json:"deploymentMethod,omitempty"`
+	DisabledCapabilities *[]AwsCapability     `json:"disabledCapabilities,omitempty"`
+	ExternalIDKeyVersion *int                 `json:"externalIdKeyVersion,omitempty"`
+
+	// ManagementPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated
+	ManagementPermissionsBoundaryPolicy *string `json:"managementPermissionsBoundaryPolicy,omitempty"`
+
+	// MemberPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account
+	MemberPermissionsBoundaryPolicy *string               `json:"memberPermissionsBoundaryPolicy,omitempty"`
+	Name                            *string               `json:"name,omitempty"`
+	Organization                    *AwsOrganizationInput `json:"organization,omitempty"`
+
+	// PermissionsBoundaryPolicy Deprecated: use managementPermissionsBoundaryPolicy and memberPermissionsBoundaryPolicy. On create for an organization deployment it sets both; for an account deployment it sets the management policy only. On update it sets the management policy, and the member policy too unless the deployment already has a distinct member policy. Cannot be sent with either
+	PermissionsBoundaryPolicy *string `json:"permissionsBoundaryPolicy,omitempty"`
+	RoleArn                   string  `json:"roleArn"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -742,13 +793,22 @@ type AwsDeploymentMethod string
 
 // AwsDeploymentPatch Merge patch. A member left out keeps its value; null clears it. Role and target changes re-verify.
 type AwsDeploymentPatch struct {
-	AllowedRegions       *[]string             `json:"allowedRegions,omitempty"`
-	DeletionProtection   *bool                 `json:"deletionProtection,omitempty"`
-	DeploymentMethod     *AwsDeploymentMethod  `json:"deploymentMethod,omitempty"`
-	DisabledCapabilities *[]AwsCapability      `json:"disabledCapabilities,omitempty"`
-	Name                 *string               `json:"name,omitempty"`
-	Organization         *AwsOrganizationPatch `json:"organization,omitempty"`
-	RoleArn              *string               `json:"roleArn,omitempty"`
+	AllowedRegions       *[]string            `json:"allowedRegions,omitempty"`
+	DeletionProtection   *bool                `json:"deletionProtection,omitempty"`
+	DeploymentMethod     *AwsDeploymentMethod `json:"deploymentMethod,omitempty"`
+	DisabledCapabilities *[]AwsCapability     `json:"disabledCapabilities,omitempty"`
+
+	// ManagementPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated
+	ManagementPermissionsBoundaryPolicy *string `json:"managementPermissionsBoundaryPolicy,omitempty"`
+
+	// MemberPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in every member account of an organization deployment, in the same form as the management policy. It must already exist in every member account
+	MemberPermissionsBoundaryPolicy *string               `json:"memberPermissionsBoundaryPolicy,omitempty"`
+	Name                            *string               `json:"name,omitempty"`
+	Organization                    *AwsOrganizationPatch `json:"organization,omitempty"`
+
+	// PermissionsBoundaryPolicy Deprecated: use managementPermissionsBoundaryPolicy and memberPermissionsBoundaryPolicy. On create for an organization deployment it sets both; for an account deployment it sets the management policy only. On update it sets the management policy, and the member policy too unless the deployment already has a distinct member policy. Cannot be sent with either
+	PermissionsBoundaryPolicy *string `json:"permissionsBoundaryPolicy,omitempty"`
+	RoleArn                   *string `json:"roleArn,omitempty"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -1224,18 +1284,25 @@ type IntegrationChangeSource string
 
 // IntegrationConfig defines model for IntegrationConfig.
 type IntegrationConfig struct {
-	APIEndpointURL   *string                   `json:"apiEndpointUrl,omitempty"`
-	APIKeyID         *string                   `json:"apiKeyId,omitempty"`
-	APIURL           *string                   `json:"apiUrl,omitempty"`
-	BaseURL          *string                   `json:"baseUrl,omitempty"`
-	ClientID         *string                   `json:"clientId,omitempty"`
-	Email            *openapi_types.Email      `json:"email,omitempty"`
-	HecURL           *string                   `json:"hecUrl,omitempty"`
-	SecurityLevel    *CortexCloudSecurityLevel `json:"securityLevel,omitempty"`
-	TLSCaCertificate *string                   `json:"tlsCaCertificate,omitempty"`
-	TLSHostnameCheck *SplunkTLSHostnameCheck   `json:"tlsHostnameCheck,omitempty"`
-	TLSVerification  *SplunkTLSVerification    `json:"tlsVerification,omitempty"`
+	APIEndpointURL   *string                      `json:"apiEndpointUrl,omitempty"`
+	APIKeyID         *string                      `json:"apiKeyId,omitempty"`
+	APIURL           *string                      `json:"apiUrl,omitempty"`
+	AuthMethod       *IntegrationConfigAuthMethod `json:"authMethod,omitempty"`
+	BaseURL          *string                      `json:"baseUrl,omitempty"`
+	ClientID         *string                      `json:"clientId,omitempty"`
+	Email            *openapi_types.Email         `json:"email,omitempty"`
+	HecURL           *string                      `json:"hecUrl,omitempty"`
+	InstanceURL      *string                      `json:"instanceUrl,omitempty"`
+	OauthClientID    *string                      `json:"oauthClientId,omitempty"`
+	SecurityLevel    *CortexCloudSecurityLevel    `json:"securityLevel,omitempty"`
+	TLSCaCertificate *string                      `json:"tlsCaCertificate,omitempty"`
+	TLSHostnameCheck *SplunkTLSHostnameCheck      `json:"tlsHostnameCheck,omitempty"`
+	TLSVerification  *SplunkTLSVerification       `json:"tlsVerification,omitempty"`
+	Username         *string                      `json:"username,omitempty"`
 }
+
+// IntegrationConfigAuthMethod defines model for IntegrationConfig.AuthMethod.
+type IntegrationConfigAuthMethod string
 
 // IntegrationCreate An integration to install. Each type takes its own config and secrets fields, all of them required.
 type IntegrationCreate struct {
@@ -1271,11 +1338,13 @@ type IntegrationSecretState struct {
 
 // IntegrationSecrets defines model for IntegrationSecrets.
 type IntegrationSecrets struct {
-	APIKey       *string `json:"apiKey,omitempty"`
-	APIToken     *string `json:"apiToken,omitempty"`
-	BotToken     *string `json:"botToken,omitempty"`
-	ClientSecret *string `json:"clientSecret,omitempty"`
-	HecToken     *string `json:"hecToken,omitempty"`
+	APIKey            *string `json:"apiKey,omitempty"`
+	APIToken          *string `json:"apiToken,omitempty"`
+	BotToken          *string `json:"botToken,omitempty"`
+	ClientSecret      *string `json:"clientSecret,omitempty"`
+	HecToken          *string `json:"hecToken,omitempty"`
+	OauthClientSecret *string `json:"oauthClientSecret,omitempty"`
+	Password          *string `json:"password,omitempty"`
 }
 
 // IntegrationStatus defines model for IntegrationStatus.

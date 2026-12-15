@@ -31,7 +31,10 @@ var installableIntegrationTypes = []gen.InstallableIntegrationType{
 	gen.InstallableIntegrationTypeWiz,
 	gen.InstallableIntegrationTypeSplunk,
 	gen.InstallableIntegrationTypeCortexCloud,
+	gen.InstallableIntegrationTypeLinear,
 }
+
+var linearPrivateAppWire = wireNameOf(gen.IntegrationSecrets{OauthClientSecret: new(string)})
 
 var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields{
 	gen.InstallableIntegrationTypeSlack: {secret: "botToken"},
@@ -43,6 +46,7 @@ var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields
 		secret:   "hecToken",
 	},
 	gen.InstallableIntegrationTypeCortexCloud: {config: []string{"apiUrl", "apiKeyId", "securityLevel"}, secret: "apiKey"},
+	gen.InstallableIntegrationTypeLinear:      {config: []string{"authMethod", "oauthClientId"}, secret: linearPrivateAppWire},
 }
 
 var integrationDisplayNames = map[gen.IntegrationType]string{
@@ -51,6 +55,7 @@ var integrationDisplayNames = map[gen.IntegrationType]string{
 	gen.IntegrationTypeWiz:         "Wiz",
 	gen.IntegrationTypeSplunk:      "Splunk",
 	gen.IntegrationTypeCortexCloud: "Cortex Cloud",
+	gen.IntegrationTypeLinear:      "Linear",
 	gen.IntegrationTypeEmail:       "Email",
 }
 
@@ -333,6 +338,14 @@ func configMap(config *gen.IntegrationConfig) map[string]string {
 
 func secretOf(secrets *gen.IntegrationSecrets, name string) string {
 	return wireValues(secrets)[name]
+}
+
+func wireNameOf(secrets gen.IntegrationSecrets) string {
+	names := slices.Collect(maps.Keys(wireValues(&secrets)))
+	if len(names) != 1 {
+		panic(fmt.Sprintf("want exactly one secret wire name, got %v", names))
+	}
+	return names[0]
 }
 
 func wireValues(body any) map[string]string {

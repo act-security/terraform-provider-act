@@ -50,15 +50,46 @@ var pastedKeyKinds = []pastedKeyKind{
 			"securityLevel": "advanced",
 		},
 	},
+	{
+		resourceType: "act_linear_integration",
+		importID:     "linear",
+		secretAttr:   "client_secret",
+		first:        map[string]string{"client_id": "private-app-1"},
+		changed:      map[string]string{"client_id": "private-app-1"},
+		wantConfig:   map[string]string{"authMethod": "Client credentials", "oauthClientId": "private-app-1"},
+	},
 }
 
 func (k pastedKeyKind) address() string { return k.resourceType + ".this" }
 
-func (k pastedKeyKind) writeOnly(config map[string]string, secret string, version int) string {
+func configLines(config map[string]string) string {
 	body := ""
 	for _, attr := range slices.Sorted(maps.Keys(config)) {
 		body += fmt.Sprintf("  %s = %q\n", attr, config[attr])
 	}
+	return body
+}
+
+func pastedKeyKindOf(t *testing.T, resourceType string) pastedKeyKind {
+	t.Helper()
+	i := slices.IndexFunc(pastedKeyKinds, func(k pastedKeyKind) bool { return k.resourceType == resourceType })
+	if i < 0 {
+		t.Fatalf("no pasted-key kind %s", resourceType)
+	}
+	return pastedKeyKinds[i]
+}
+
+func (k pastedKeyKind) plainSecret(config map[string]string, secret string) string {
+	return requiredProviders + fmt.Sprintf(`
+provider "act" {}
+
+resource %q "this" {
+%s  %s = %q
+}
+`, k.resourceType, configLines(config), k.secretAttr, secret)
+}
+
+func (k pastedKeyKind) writeOnly(config map[string]string, secret string, version int) string {
 	return requiredProviders + fmt.Sprintf(`
 provider "act" {}
 
@@ -66,7 +97,7 @@ resource %q "this" {
 %s  %s_wo         = %q
   %s_wo_version = %d
 }
-`, k.resourceType, body, k.secretAttr, secret, k.secretAttr, version)
+`, k.resourceType, configLines(config), k.secretAttr, secret, k.secretAttr, version)
 }
 
 func TestPastedKeyIntegrationsLifecycle(t *testing.T) {
@@ -99,7 +130,7 @@ func TestPastedKeyIntegrationsLifecycle(t *testing.T) {
 						PlanOnly: true,
 					},
 					{
-						Config: kind.writeOnly(kind.changed, "second-secret", 1),
+						Config: kind.writeOnly(kind.changed, "second-secret", 2),
 						ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 							plancheck.ExpectResourceAction(kind.address(), plancheck.ResourceActionUpdate),
 						}},
@@ -127,6 +158,39 @@ func TestPastedKeyIntegrationsLifecycle(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestLinearIntegrationIsReplacedWhenItsAppChanges(t *testing.T) {
+	s := fakeapi.Start(t)
+	s.Setenv(t)
+	linear := pastedKeyKindOf(t, "act_linear_integration")
+	var firstID string
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories(),
+		Steps: []resource.TestStep{
+			{
+				Config: linear.plainSecret(map[string]string{"client_id": "private-app-1"}, "first-secret"),
+				Check:  captureID(linear.address(), &firstID),
+			},
+			{
+				Config: linear.plainSecret(map[string]string{"client_id": "private-app-2"}, "second-secret"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(linear.address(), plancheck.ResourceActionReplace),
+				}},
+				Check: func(st *terraform.State) error {
+					id := st.RootModule().Resources[linear.address()].Primary.ID
+					if id == firstID {
+						return fmt.Errorf("the integration kept id %q, want a new installation for the new app", id)
+					}
+					if got, _ := s.IntegrationConfig(id); got["oauthClientId"] != "private-app-2" {
+						return fmt.Errorf("Act holds settings %v, want the new app", got)
+					}
+					return nil
+				},
+			},
+		},
+	})
 }
 
 func splunkWithTLS(tls string) string {
@@ -204,7 +268,7 @@ func TestSplunkIntegrationSendsTLSPinningOnlyWhenConfigured(t *testing.T) {
 }
 
 func TestNewIntegrationSettingsAreCheckedAtPlan(t *testing.T) {
-	cortex := pastedKeyKinds[0]
+	cortex := pastedKeyKindOf(t, "act_cortex_cloud_integration")
 	tests := []struct {
 		name   string
 		config string
