@@ -36,6 +36,12 @@ var (
 		propagation:     "Azure propagated the role assignments",
 		slowPropagation: "the role assignments take longer to propagate",
 	}
+	gcpWording = cloudWording{
+		side:            "GCP",
+		access:          "the service account",
+		propagation:     "GCP propagated the IAM bindings",
+		slowPropagation: "the IAM bindings take longer to propagate",
+	}
 	azureLogsWording = cloudWording{
 		side:            "Azure",
 		access:          "the Event Hubs",
@@ -55,6 +61,7 @@ type deploymentErrors struct {
 	wording    cloudWording
 	credential wireAttribute
 	attributes map[string]string
+	platform   func(*client.APIError) (string, bool)
 }
 
 type deploymentCloud[T any] struct {
@@ -187,6 +194,10 @@ func (e deploymentErrors) addWriteError(diags *diag.Diagnostics, failure writeFa
 		diags.AddError(summary, failure.err.Error())
 		return
 	}
+	if detail, ok := e.platformDetail(apiErr); ok {
+		diags.AddError(summary, detail)
+		return
+	}
 	switch apigen.ErrorEnvelopeErrorCode(apiErr.Code) {
 	case apigen.ErrorEnvelopeErrorCodeAlreadyExists:
 		diags.AddError(summary, e.importInstead(apiErr, failure.target))
@@ -227,11 +238,44 @@ func (e deploymentErrors) addInvalidRequestError(diags *diag.Diagnostics, summar
 		return
 	}
 	attribute := e.attributes[details.Attribute]
-	diags.AddAttributeError(path.Root(attribute), summary, fmt.Sprintf("Act rejected %s: %s.", attribute, details.Reason))
+	diags.AddAttributeError(attributePath(attribute), summary, fmt.Sprintf("Act rejected %s: %s.", attribute, details.Reason))
+}
+
+func attributePath(name string) path.Path {
+	parts := strings.Split(name, ".")
+	result := path.Root(parts[0])
+	for _, part := range parts[1:] {
+		result = result.AtName(part)
+	}
+	return result
+}
+
+func (e deploymentErrors) platformDetail(apiErr *client.APIError) (string, bool) {
+	if e.platform == nil {
+		return "", false
+	}
+	return e.platform(apiErr)
+}
+
+func (e deploymentErrors) addReadError(diags *diag.Diagnostics, summary string, err error) {
+	var apiErr *client.APIError
+	if asAPIError(err, &apiErr) {
+		if detail, ok := e.platformDetail(apiErr); ok {
+			diags.AddError(summary, detail)
+			return
+		}
+	}
+	diags.AddError(summary, err.Error())
 }
 
 func (e deploymentErrors) addDeleteError(id string, err error, diags *diag.Diagnostics) {
 	var apiErr *client.APIError
+	if asAPIError(err, &apiErr) {
+		if detail, ok := e.platformDetail(apiErr); ok {
+			diags.AddError("Disconnecting the "+e.title+" deployment failed", detail)
+			return
+		}
+	}
 	if asAPIError(err, &apiErr) && apiErr.Code == string(apigen.ErrorEnvelopeErrorCodeDeletionProtected) {
 		diags.AddError("The "+e.title+" deployment has deletion protection", fmt.Sprintf("Act refused to delete %s. Set deletion_protection = false and apply before you destroy it.", id))
 		return

@@ -169,6 +169,7 @@ func (p *actProvider) DataSources(context.Context) []func() datasource.DataSourc
 		NewIntegrationTypesDataSource,
 		NewAwsOnboardingParametersDataSource,
 		NewAzureOnboardingParametersDataSource,
+		NewGcpOnboardingParametersDataSource,
 		NewDeploymentDataSource,
 		NewDeploymentsDataSource,
 		NewDeploymentCoverageDataSource,
