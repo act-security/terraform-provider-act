@@ -157,6 +157,7 @@ func (p *actProvider) Resources(context.Context) []func() resource.Resource {
 		NewAwsOrganizationDeploymentResource,
 		NewAzureDeploymentResource,
 		NewAzureLogSourceResource,
+		NewGcpDeploymentResource,
 		NewNotificationRuleResource,
 		NewNotificationRecipientResource,
 	}

@@ -40,6 +40,16 @@ var (
 		jitter: fullJitter,
 		now:    time.Now,
 	}
+	gcpVerification = verificationPolicy{
+		budget: 7 * time.Minute,
+		settle: 30 * time.Second,
+		base:   5 * time.Second,
+		max:    30 * time.Second,
+		factor: 1.5,
+		sleep:  sleepContext,
+		jitter: fullJitter,
+		now:    time.Now,
+	}
 	azureVerification = verificationPolicy{
 		budget: 10 * time.Minute,
 		settle: 30 * time.Second,
