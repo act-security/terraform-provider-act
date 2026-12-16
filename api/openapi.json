@@ -43,6 +43,14 @@
     {
       "name": "users",
       "description": "Act users of the calling tenant, found by exact email address"
+    },
+    {
+      "name": "action-items",
+      "description": "Changes to check before they are applied, starting with AWS account moves"
+    },
+    {
+      "name": "impact-analysis",
+      "description": "What a change to an action item would do to access, configured and observed, before it is applied"
     }
   ],
   "security": [
@@ -514,7 +522,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+              "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+              "description": "Project that hosts the connector service account. Required with organizationId; with projectId it defaults to and must equal projectId"
             }
           },
           {
@@ -1390,6 +1399,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -1411,7 +1430,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed",
             "content": {
               "application/json": {
                 "schema": {
@@ -1571,7 +1590,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict, deletion_protected",
             "content": {
               "application/json": {
                 "schema": {
@@ -1743,7 +1762,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -1763,7 +1782,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -1933,6 +1952,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -1954,7 +1983,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2124,6 +2153,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -2145,7 +2184,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2473,6 +2512,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -2494,7 +2543,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2654,7 +2703,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict, deletion_protected",
             "content": {
               "application/json": {
                 "schema": {
@@ -2826,7 +2875,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -2846,7 +2895,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -3016,6 +3065,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -3037,7 +3096,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -3340,7 +3399,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -3360,7 +3419,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -3829,6 +3888,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -3850,7 +3919,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed",
             "content": {
               "application/json": {
                 "schema": {
@@ -4010,7 +4079,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict, deletion_protected",
             "content": {
               "application/json": {
                 "schema": {
@@ -4182,7 +4251,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -4202,7 +4271,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed, target_not_allowed, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -4372,6 +4441,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -4393,7 +4472,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: verification_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -4835,7 +4914,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -4855,7 +4934,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: connection_check_failed, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -5183,6 +5262,16 @@
               }
             }
           },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Error envelope. Codes: precondition_failed",
             "content": {
@@ -5204,7 +5293,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: connection_check_failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -5348,6 +5437,16 @@
           },
           "404": {
             "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -5511,7 +5610,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: integration_not_connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -6094,7 +6193,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -6114,7 +6213,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: integration_not_connected, limit_exceeded, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -6598,7 +6697,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -6628,7 +6727,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: integration_not_connected, limit_exceeded",
             "content": {
               "application/json": {
                 "schema": {
@@ -7233,7 +7332,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -7253,7 +7352,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: integration_not_connected, idempotency_mismatch",
             "content": {
               "application/json": {
                 "schema": {
@@ -7584,7 +7683,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: already_exists, conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -7614,7 +7713,7 @@
             }
           },
           "422": {
-            "description": "Error envelope. Codes: verification_failed, connection_check_failed, integration_not_connected, limit_exceeded, target_not_allowed, idempotency_mismatch",
+            "description": "Error envelope. Codes: integration_not_connected",
             "content": {
               "application/json": {
                 "schema": {
@@ -7768,7 +7867,7 @@
             }
           },
           "409": {
-            "description": "Error envelope. Codes: already_exists, conflict, deletion_protected",
+            "description": "Error envelope. Codes: conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -7844,6 +7943,1171 @@
         ],
         "x-act-scope": "notifications:write"
       }
+    },
+    "/v1/action-items": {
+      "post": {
+        "operationId": "createActionItem",
+        "summary": "Create an action item draft that moves one AWS account into another organizational unit",
+        "description": "Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.",
+        "tags": [
+          "action-items"
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Error envelope. Codes: unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error envelope. Codes: idempotency_mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "act:write",
+              "action-items:write"
+            ]
+          }
+        ],
+        "x-act-scope": "action-items:write"
+      }
+    },
+    "/v1/action-items/{id}": {
+      "get": {
+        "operationId": "getActionItem",
+        "summary": "Return one action item and its active version",
+        "tags": [
+          "action-items"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "action-items:read"
+            ]
+          }
+        ],
+        "x-act-scope": "action-items:read"
+      },
+      "delete": {
+        "operationId": "deleteActionItem",
+        "summary": "Discard an action item draft",
+        "description": "Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.",
+        "tags": [
+          "action-items"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "act:write",
+              "action-items:write"
+            ]
+          }
+        ],
+        "x-act-scope": "action-items:write"
+      }
+    },
+    "/v1/action-items/{id}/impact-analysis": {
+      "post": {
+        "operationId": "startImpactAnalysis",
+        "summary": "Start an impact analysis of an action item's active version",
+        "description": "With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.",
+        "tags": [
+          "impact-analysis"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactAnalysisStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAnalysis"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAnalysis"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Error envelope. Codes: unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error envelope. Codes: change_not_supported, observed_not_available, idempotency_mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "act:write",
+              "impact-analysis:write"
+            ]
+          }
+        ],
+        "x-act-scope": "impact-analysis:write"
+      },
+      "get": {
+        "operationId": "getImpactAnalysis",
+        "summary": "Return the latest impact analysis of an action item's active version",
+        "description": "The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.",
+        "tags": [
+          "impact-analysis"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAnalysis"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "impact-analysis:read"
+            ]
+          }
+        ],
+        "x-act-scope": "impact-analysis:read"
+      }
+    },
+    "/v1/action-items/{id}/impact-analysis/access-paths": {
+      "get": {
+        "operationId": "listImpactAnalysisAccessPaths",
+        "summary": "List the access paths the latest impact analysis changes, one page at a time",
+        "description": "Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.",
+        "tags": [
+          "impact-analysis"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "changeType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccessPathChangeType"
+            }
+          },
+          {
+            "name": "observed",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPathChangePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "impact-analysis:read"
+            ]
+          }
+        ],
+        "x-act-scope": "impact-analysis:read"
+      }
+    },
+    "/v1/action-items/{id}/impact-analysis/services": {
+      "get": {
+        "operationId": "listImpactAnalysisServices",
+        "summary": "List effective access per AWS service before and after the change, one page at a time",
+        "description": "Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.",
+        "tags": [
+          "impact-analysis"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceChangePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error envelope. Codes: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error envelope. Codes: unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error envelope. Codes: insufficient_scope, feature_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the missing scope",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error envelope. Codes: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error envelope. Codes: rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error envelope. Codes: internal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error envelope. Codes: unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "serviceAccount": [
+              "impact-analysis:read"
+            ]
+          }
+        ],
+        "x-act-scope": "impact-analysis:read"
+      }
     }
   },
   "components": {
@@ -7862,7 +9126,11 @@
               "integrations:read": "Read integrations",
               "integrations:write": "Create, update and delete integrations",
               "notifications:read": "Read notification rules, their recipients and activity, and look up users and Slack channels to notify",
-              "notifications:write": "Create, update and delete notification rules and recipients"
+              "notifications:write": "Create, update and delete notification rules and recipients",
+              "action-items:read": "Read action items and their drafts",
+              "action-items:write": "Create and delete action item drafts",
+              "impact-analysis:read": "Read the impact analysis of action items and its results",
+              "impact-analysis:write": "Start an impact analysis of an action item"
             }
           }
         }
@@ -7891,6 +9159,8 @@
                   "integration_not_connected",
                   "limit_exceeded",
                   "target_not_allowed",
+                  "change_not_supported",
+                  "observed_not_available",
                   "idempotency_mismatch",
                   "unsupported_media_type",
                   "rate_limited",
@@ -8163,6 +9433,336 @@
           "excluded"
         ],
         "type": "string"
+      },
+      "PermissionGroupStatus": {
+        "enum": [
+          "granted",
+          "not_granted",
+          "not_deployed",
+          "cant_check",
+          "missing_permissions",
+          "not_streaming",
+          "coverage",
+          "unreachable",
+          "needs_admin",
+          "needs_attention",
+          "turned_off"
+        ],
+        "type": "string",
+        "description": "The status the Act app shows for the group. turned_off: the group is not chosen. granted: deployed and verified. not_granted: the connector is still being set up. not_deployed: the group's permissions are not deployed. cant_check: Act has no verification result. missing_permissions, not_streaming, unreachable, coverage: the verification failed for that reason. needs_admin: the fix needs an admin. needs_attention: other failures"
+      },
+      "AwsPermissionGroupsInput": {
+        "type": "object",
+        "properties": {
+          "access_map": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "ai_services": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "kubernetes": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "cloudtrail_logs": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "bucket": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with disabledCapabilities"
+      },
+      "AzurePermissionGroupsInput": {
+        "type": "object",
+        "properties": {
+          "identity_directory": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "entra_logs": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "subscriptionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "region": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+$"
+                  }
+                },
+                "required": [
+                  "subscriptionId",
+                  "region"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "access_map": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "kubernetes": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "activity_logs": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "subscriptionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "region": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+$"
+                  }
+                },
+                "required": [
+                  "subscriptionId",
+                  "region"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with includeEntraId"
+      },
+      "GcpPermissionGroupsInput": {
+        "type": "object",
+        "properties": {
+          "access_map": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "admin_activity_logs": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "logProjectId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "pattern": "^[a-z]+-[a-z]+\\d+$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "data_access_logs": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          },
+          "workspace_directory": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice"
+      },
+      "AwsPermissionGroupStatus": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "enum": [
+              "access_map",
+              "ai_services",
+              "kubernetes",
+              "cloudtrail_logs"
+            ],
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PermissionGroupStatus"
+          }
+        },
+        "required": [
+          "key",
+          "on",
+          "status"
+        ]
+      },
+      "AzurePermissionGroupStatus": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "enum": [
+              "identity_directory",
+              "entra_logs",
+              "access_map",
+              "kubernetes",
+              "activity_logs"
+            ],
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PermissionGroupStatus"
+          }
+        },
+        "required": [
+          "key",
+          "on",
+          "status"
+        ]
+      },
+      "GcpPermissionGroupStatus": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "enum": [
+              "access_map",
+              "admin_activity_logs",
+              "data_access_logs",
+              "workspace_directory"
+            ],
+            "type": "string"
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PermissionGroupStatus"
+          }
+        },
+        "required": [
+          "key",
+          "on",
+          "status"
+        ]
       },
       "ExistingDeployment": {
         "type": "object",
@@ -8631,28 +10231,24 @@
             ],
             "description": "The live deployment already holding this target, if any; import it instead of creating a new one"
           },
-          "actAwsAccountId": {
-            "type": "string",
-            "description": "AWS account of the Act federation role the customer pool trusts"
-          },
-          "federationRoleName": {
-            "type": "string"
-          },
           "sessionBinding": {
             "type": "string",
             "description": "Role session name Act uses for this deployment; the pool admits only it"
           },
-          "attributeCondition": {
-            "type": "string",
-            "description": "Ready-made CEL condition for the workload identity pool provider"
-          },
-          "workloadIdentityPoolId": {
-            "type": "string"
-          },
-          "workloadIdentityProviderId": {
-            "type": "string"
-          },
           "serviceAccountId": {
+            "type": "string"
+          },
+          "serviceAccountEmail": {
+            "type": "string"
+          },
+          "actPrincipal": {
+            "type": "string",
+            "description": "Principal the service account must trust through workload identity federation"
+          },
+          "workloadIdentityPool": {
+            "type": "string"
+          },
+          "workloadIdentityProvider": {
             "type": "string"
           },
           "predefinedRoles": {
@@ -8740,13 +10336,12 @@
         "required": [
           "deploymentId",
           "existingDeployment",
-          "actAwsAccountId",
-          "federationRoleName",
           "sessionBinding",
-          "attributeCondition",
-          "workloadIdentityPoolId",
-          "workloadIdentityProviderId",
           "serviceAccountId",
+          "serviceAccountEmail",
+          "actPrincipal",
+          "workloadIdentityPool",
+          "workloadIdentityProvider",
           "predefinedRoles",
           "customRolePermissions",
           "moduleSource",
@@ -9071,6 +10666,13 @@
             ],
             "description": "Null for a legacy external ID"
           },
+          "permissionGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AwsPermissionGroupStatus"
+            },
+            "description": "Preview. Each permission group with whether it is on and its status"
+          },
           "status": {
             "$ref": "#/components/schemas/DeploymentStatus"
           },
@@ -9247,6 +10849,13 @@
               }
             ]
           },
+          "permissionGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AzurePermissionGroupStatus"
+            },
+            "description": "Preview. Each permission group with whether it is on and its status"
+          },
           "status": {
             "$ref": "#/components/schemas/DeploymentStatus"
           },
@@ -9381,19 +10990,68 @@
             ]
           },
           "serviceAccountProjectId": {
-            "type": "string"
-          },
-          "serviceAccountProjectNumber": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a deployment created before it recorded its host"
           },
           "serviceAccountEmail": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the deployment is verified"
           },
           "workloadIdentityProvider": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actPrincipal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Principal the service account trusts; null for a deployment created before its binding was recorded"
+          },
+          "sessionBinding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Role session name the pool admits for this deployment; null for a deployment created before it was recorded"
           },
           "deploymentMethod": {
             "$ref": "#/components/schemas/GcpDeploymentMethod"
+          },
+          "permissionGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GcpPermissionGroupStatus"
+            },
+            "description": "Preview. Each permission group with whether it is on and its status"
           },
           "status": {
             "$ref": "#/components/schemas/DeploymentStatus"
@@ -9473,9 +11131,10 @@
           "organizationId",
           "projectId",
           "serviceAccountProjectId",
-          "serviceAccountProjectNumber",
           "serviceAccountEmail",
           "workloadIdentityProvider",
+          "actPrincipal",
+          "sessionBinding",
           "deploymentMethod",
           "status",
           "errorCode",
@@ -9564,6 +11223,9 @@
             "items": {
               "$ref": "#/components/schemas/AwsCapability"
             }
+          },
+          "groups": {
+            "$ref": "#/components/schemas/AwsPermissionGroupsInput"
           },
           "managementPermissionsBoundaryPolicy": {
             "type": "string",
@@ -9692,6 +11354,9 @@
               "$ref": "#/components/schemas/AwsCapability"
             }
           },
+          "groups": {
+            "$ref": "#/components/schemas/AwsPermissionGroupsInput"
+          },
           "managementPermissionsBoundaryPolicy": {
             "anyOf": [
               {
@@ -9782,6 +11447,9 @@
           "includeEntraId": {
             "type": "boolean"
           },
+          "groups": {
+            "$ref": "#/components/schemas/AzurePermissionGroupsInput"
+          },
           "deploymentMethod": {
             "$ref": "#/components/schemas/AzureDeploymentMethod"
           },
@@ -9824,6 +11492,9 @@
           },
           "includeEntraId": {
             "type": "boolean"
+          },
+          "groups": {
+            "$ref": "#/components/schemas/AzurePermissionGroupsInput"
           },
           "deploymentMethod": {
             "$ref": "#/components/schemas/AzureDeploymentMethod"
@@ -9872,9 +11543,8 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"
           },
-          "serviceAccountProjectNumber": {
-            "type": "string",
-            "pattern": "^\\d{1,20}$"
+          "groups": {
+            "$ref": "#/components/schemas/GcpPermissionGroupsInput"
           },
           "deploymentMethod": {
             "$ref": "#/components/schemas/GcpDeploymentMethod"
@@ -9902,8 +11572,7 @@
           }
         },
         "required": [
-          "deploymentId",
-          "serviceAccountProjectNumber"
+          "deploymentId"
         ],
         "additionalProperties": false,
         "description": "A GCP project or organization to connect. Act derives the service account and workload identity provider from the deployment id; it never takes them from the request."
@@ -9911,6 +11580,9 @@
       "GcpDeploymentPatch": {
         "type": "object",
         "properties": {
+          "groups": {
+            "$ref": "#/components/schemas/GcpPermissionGroupsInput"
+          },
           "deploymentMethod": {
             "$ref": "#/components/schemas/GcpDeploymentMethod"
           },
@@ -10740,7 +12412,7 @@
           "integrationId": {
             "type": "string",
             "format": "uuid",
-            "description": "A connected Slack integration, from `GET /integrations?type=slack`."
+            "description": "A connected Slack integration: the `integrationId` of a channel from `GET /integrations/slack/channels`, or a Slack integration from `GET /integrations?type=slack`."
           },
           "channelIds": {
             "type": "array",
@@ -11729,6 +13401,797 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ActionItemType": {
+        "enum": [
+          "aws_iam"
+        ],
+        "type": "string",
+        "description": "What the action item changes. `aws_iam` changes AWS IAM or AWS Organizations."
+      },
+      "AccountChangeType": {
+        "enum": [
+          "account"
+        ],
+        "type": "string"
+      },
+      "AccountChangeOperation": {
+        "enum": [
+          "move"
+        ],
+        "type": "string"
+      },
+      "AccountMove": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AccountChangeType"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/AccountChangeOperation"
+          },
+          "accountId": {
+            "type": "string",
+            "pattern": "^\\d{12}$",
+            "description": "The 12-digit ID of the AWS account to move."
+          },
+          "targetOuArn": {
+            "type": "string",
+            "pattern": "^arn:[a-z0-9-]+:organizations::\\d{12}:(?:ou\\/o-[a-z0-9]{10,32}\\/ou-[a-z0-9]{4,32}-[a-z0-9]{8,32}|root\\/o-[a-z0-9]{10,32}\\/r-[a-z0-9]{4,32})$",
+            "description": "The ARN of the organizational unit, or the organization root, the account moves into."
+          }
+        },
+        "required": [
+          "type",
+          "operation",
+          "accountId",
+          "targetOuArn"
+        ],
+        "additionalProperties": false,
+        "description": "Moves one AWS account into another organizational unit of its organization."
+      },
+      "ActionItemCreate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ActionItemType"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S",
+            "description": "Leading and trailing spaces are trimmed; 1 to 200 characters after trimming."
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/AccountMove"
+            },
+            "description": "Exactly one account move."
+          }
+        },
+        "required": [
+          "type",
+          "displayName",
+          "changes"
+        ],
+        "additionalProperties": false,
+        "description": "An action item draft to create."
+      },
+      "ActionItemChecks": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "enum": [
+              "supported",
+              "not_supported"
+            ],
+            "type": "string",
+            "description": "What the change does to access paths."
+          },
+          "observed": {
+            "enum": [
+              "supported",
+              "not_supported"
+            ],
+            "type": "string",
+            "description": "How the change judges real requests over a window."
+          }
+        },
+        "required": [
+          "configured",
+          "observed"
+        ],
+        "description": "The parts of an impact analysis this change can get."
+      },
+      "CreatorKind": {
+        "enum": [
+          "service_account",
+          "user"
+        ],
+        "type": "string"
+      },
+      "Creator": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/CreatorKind"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "ActionItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The active version of the action item."
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActionItemType"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMove"
+            }
+          },
+          "checks": {
+            "$ref": "#/components/schemas/ActionItemChecks"
+          },
+          "createdBy": {
+            "$ref": "#/components/schemas/Creator"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "versionId",
+          "type",
+          "displayName",
+          "changes",
+          "checks",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ImpactAnalysisStatus": {
+        "enum": [
+          "running",
+          "done",
+          "failed"
+        ],
+        "type": "string",
+        "description": "`running` while any part runs. Otherwise `failed` when a part failed, else `done`: a part whose results expired or that reads `not_supported` counts as finished."
+      },
+      "ImpactAnalysisPartStatus": {
+        "enum": [
+          "running",
+          "done",
+          "failed",
+          "results_expired",
+          "not_supported"
+        ],
+        "type": "string",
+        "description": "`results_expired` means the results are no longer kept; start a new impact analysis to get fresh ones. `not_supported` means the change cannot get this part."
+      },
+      "ImpactAnalysisFailure": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A stable code for why the part failed."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AccessPathChangeType": {
+        "enum": [
+          "removed",
+          "changed",
+          "added",
+          "mixed"
+        ],
+        "type": "string",
+        "description": "How the change affects an access path: `removed` takes it away, `changed` keeps it with different actions, `added` grants it where none existed, and `mixed` removes some of its actions and adds others."
+      },
+      "AccessPathCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mixed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "removedAndObserved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Removed access paths that were used recently: the access the change would break."
+          }
+        },
+        "required": [
+          "total",
+          "removed",
+          "changed",
+          "added",
+          "mixed",
+          "removedAndObserved"
+        ],
+        "description": "Changed access paths by how the change affects them."
+      },
+      "ConfiguredImpact": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ImpactAnalysisPartStatus"
+          },
+          "dataAsOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When Act last read the cloud data this part ran on."
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpactAnalysisFailure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the part failed, when `status` is `failed`."
+          },
+          "accessPaths": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessPathCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present when `status` is `done`."
+          }
+        },
+        "required": [
+          "status",
+          "dataAsOf",
+          "completedAt",
+          "failure",
+          "accessPaths"
+        ],
+        "description": "What the change does to access paths, computed on the latest cloud data."
+      },
+      "ObservedEventCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "wouldDeny": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Requests the change would deny."
+          }
+        },
+        "required": [
+          "total",
+          "wouldDeny"
+        ]
+      },
+      "ObservedImpact": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ImpactAnalysisPartStatus"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpactAnalysisFailure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the part failed, when `status` is `failed`."
+          },
+          "events": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObservedEventCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "start",
+          "end",
+          "completedAt",
+          "failure",
+          "events"
+        ],
+        "description": "How the change judges real requests between `start` and `end`."
+      },
+      "ImpactAnalysis": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version of the action item this impact analysis checked."
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImpactAnalysisStatus"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configured": {
+            "$ref": "#/components/schemas/ConfiguredImpact"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObservedImpact"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present when the start gave a window."
+          }
+        },
+        "required": [
+          "actionItemId",
+          "versionId",
+          "status",
+          "startedAt",
+          "completedAt",
+          "configured",
+          "observed"
+        ],
+        "description": "The latest impact analysis of an action item's active version."
+      },
+      "ImpactAnalysisStart": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Where the observed window starts, up to 90 days in the past."
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Where the observed window ends, after `start`. A future end keeps the observed part running until then."
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "description": "The window for the observed part. Times are read to the millisecond, and the window is rounded out to whole UTC hours. Leave the body out to get the configured part only."
+      },
+      "AccessLevel": {
+        "enum": [
+          "list",
+          "read",
+          "write",
+          "tagging",
+          "permissions_management"
+        ],
+        "type": "string"
+      },
+      "ServiceRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "accountId",
+          "accountName"
+        ]
+      },
+      "ActionChangeType": {
+        "enum": [
+          "removed",
+          "added"
+        ],
+        "type": "string"
+      },
+      "AccessPathAction": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "An IAM action, such as `s3:PutObject`."
+          },
+          "changeType": {
+            "$ref": "#/components/schemas/ActionChangeType"
+          }
+        },
+        "required": [
+          "action",
+          "changeType"
+        ]
+      },
+      "AccessPathChange": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/ServiceRef"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ServiceRef"
+          },
+          "changeType": {
+            "$ref": "#/components/schemas/AccessPathChangeType"
+          },
+          "accessLevels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessLevel"
+            }
+          },
+          "observed": {
+            "type": "boolean",
+            "description": "Whether this access path was used recently."
+          },
+          "lastObservedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessPathAction"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "changeType",
+          "accessLevels",
+          "observed",
+          "lastObservedAt",
+          "actions"
+        ]
+      },
+      "ConfiguredCoverage": {
+        "type": "object",
+        "properties": {
+          "dataAsOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When Act last read the cloud data these results stand on."
+          }
+        },
+        "required": [
+          "dataAsOf"
+        ],
+        "description": "What the results stand on."
+      },
+      "AccessPathChangePage": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessPathChange"
+            }
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/ConfiguredCoverage"
+          },
+          "nextPageToken": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "results",
+          "coverage",
+          "nextPageToken"
+        ]
+      },
+      "ServiceChangeState": {
+        "enum": [
+          "not_applicable",
+          "unchanged",
+          "removed",
+          "narrowed",
+          "broadened",
+          "added",
+          "mixed"
+        ],
+        "type": "string",
+        "description": "How the change affects access: `narrowed` keeps fewer actions, `broadened` allows more, and `mixed` narrows some and broadens others. `not_applicable` means the service has no actions there."
+      },
+      "ServiceLevelChange": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "$ref": "#/components/schemas/AccessLevel"
+          },
+          "changeState": {
+            "$ref": "#/components/schemas/ServiceChangeState"
+          },
+          "totalAccessPaths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "observedAccessPaths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "level",
+          "changeState",
+          "totalAccessPaths",
+          "observedAccessPaths"
+        ]
+      },
+      "ServiceChange": {
+        "type": "object",
+        "properties": {
+          "targetArn": {
+            "type": "string",
+            "description": "The account, organizational unit or root whose effective access this row shows."
+          },
+          "service": {
+            "type": "string",
+            "description": "The AWS service key, such as `s3`."
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "changeState": {
+            "$ref": "#/components/schemas/ServiceChangeState"
+          },
+          "totalAccessPaths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "observedAccessPaths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceLevelChange"
+            }
+          }
+        },
+        "required": [
+          "targetArn",
+          "service",
+          "displayName",
+          "changeState",
+          "totalAccessPaths",
+          "observedAccessPaths",
+          "levels"
+        ]
+      },
+      "ServiceChangePage": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceChange"
+            }
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/ConfiguredCoverage"
+          },
+          "nextPageToken": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "results",
+          "coverage",
+          "nextPageToken"
         ]
       }
     }
