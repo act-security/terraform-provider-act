@@ -29,12 +29,14 @@
     "notification-action:slack",
     "operation:createAwsDeployment",
     "operation:createAzureDeployment",
+    "operation:createGcpDeployment",
     "operation:createIntegration",
     "operation:createNotificationRecipient",
     "operation:createNotificationRule",
     "operation:deleteAwsDeployment",
     "operation:deleteAzureDeployment",
     "operation:deleteAzureLogSource",
+    "operation:deleteGcpDeployment",
     "operation:deleteIntegration",
     "operation:deleteNotificationRecipient",
     "operation:deleteNotificationRule",
@@ -44,6 +46,8 @@
     "operation:getAzureLogSource",
     "operation:getAzureOnboarding",
     "operation:getDeploymentCoverage",
+    "operation:getGcpDeployment",
+    "operation:getGcpOnboarding",
     "operation:getIntegration",
     "operation:getNotificationRecipient",
     "operation:getNotificationRule",
@@ -61,9 +65,11 @@
     "operation:rotateAwsExternalId",
     "operation:updateAwsDeployment",
     "operation:updateAzureDeployment",
+    "operation:updateGcpDeployment",
     "operation:updateIntegration",
     "operation:verifyAwsDeployment",
-    "operation:verifyAzureDeployment"
+    "operation:verifyAzureDeployment",
+    "operation:verifyGcpDeployment"
   ],
   "acknowledged": [
     "integration-type:email"
