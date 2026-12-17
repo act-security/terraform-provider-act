@@ -17,7 +17,7 @@ Read the onboarding values first, create the service account and its bindings wi
 
 `data.act_gcp_onboarding_parameters` is a read and creates nothing. Its `deployment_id`, `service_account_id` and `act_principal` are stable, so a plan you run again shows no change.
 
-The Act module for GCP, `act-security/act/gcp`, creates the service account, grants it the roles Act needs and lets Act's workload identity principal impersonate it. Its `service_account_email` output depends on those IAM resources, and `depends_on = [module.act]` keeps the order explicit, so Terraform finishes the bindings before Act checks them. Act derives the service account email itself and the provider never sends it: `service_account_email` only orders the resources and is checked against what Act expects. When it differs, the apply stops before it creates anything.
+The Act module for GCP, `act-security/act/gcp`, creates the service account, grants it the roles Act needs and lets Act's workload identity principal impersonate it. The create waits up to 7 minutes for the module's service account, bindings and workload identity binding to take effect, so the resource needs no `depends_on`. Act derives the service account email itself and the provider never sends it: `service_account_email` only orders the resources and is checked against what Act expects. When it differs, the apply stops before it creates anything.
 
 ## Organization and permission groups
 
@@ -56,8 +56,6 @@ resource "act_gcp_deployment" "org" {
   service_account_email      = module.act_org.service_account_email
   permission_groups          = local.groups
   deletion_protection        = true
-
-  depends_on = [module.act_org]
 }
 ```
 

@@ -21,6 +21,4 @@ resource "act_gcp_deployment" "this" {
   project_id            = var.project_id
   service_account_email = module.act.service_account_email
   tags                  = { team = "platform" }
-
-  depends_on = [module.act]
 }
