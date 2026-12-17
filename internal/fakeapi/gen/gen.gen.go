@@ -11,12 +11,187 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// Defines values for AccessLevel.
+const (
+	AccessLevelList                  AccessLevel = "list"
+	AccessLevelPermissionsManagement AccessLevel = "permissions_management"
+	AccessLevelRead                  AccessLevel = "read"
+	AccessLevelTagging               AccessLevel = "tagging"
+	AccessLevelWrite                 AccessLevel = "write"
+)
+
+// Valid indicates whether the value is a known member of the AccessLevel enum.
+func (e AccessLevel) Valid() bool {
+	switch e {
+	case AccessLevelList:
+		return true
+	case AccessLevelPermissionsManagement:
+		return true
+	case AccessLevelRead:
+		return true
+	case AccessLevelTagging:
+		return true
+	case AccessLevelWrite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccessPathChangeType.
+const (
+	AccessPathChangeTypeAdded   AccessPathChangeType = "added"
+	AccessPathChangeTypeChanged AccessPathChangeType = "changed"
+	AccessPathChangeTypeMixed   AccessPathChangeType = "mixed"
+	AccessPathChangeTypeRemoved AccessPathChangeType = "removed"
+)
+
+// Valid indicates whether the value is a known member of the AccessPathChangeType enum.
+func (e AccessPathChangeType) Valid() bool {
+	switch e {
+	case AccessPathChangeTypeAdded:
+		return true
+	case AccessPathChangeTypeChanged:
+		return true
+	case AccessPathChangeTypeMixed:
+		return true
+	case AccessPathChangeTypeRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccessStatus.
+const (
+	AccessStatusNotObservable AccessStatus = "not_observable"
+	AccessStatusNotObserved   AccessStatus = "not_observed"
+	AccessStatusObserved      AccessStatus = "observed"
+)
+
+// Valid indicates whether the value is a known member of the AccessStatus enum.
+func (e AccessStatus) Valid() bool {
+	switch e {
+	case AccessStatusNotObservable:
+		return true
+	case AccessStatusNotObserved:
+		return true
+	case AccessStatusObserved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountChangeOperation.
+const (
+	AccountChangeOperationMove AccountChangeOperation = "move"
+)
+
+// Valid indicates whether the value is a known member of the AccountChangeOperation enum.
+func (e AccountChangeOperation) Valid() bool {
+	switch e {
+	case AccountChangeOperationMove:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountChangeType.
+const (
+	AccountChangeTypeAccount AccountChangeType = "account"
+)
+
+// Valid indicates whether the value is a known member of the AccountChangeType enum.
+func (e AccountChangeType) Valid() bool {
+	switch e {
+	case AccountChangeTypeAccount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionChangeType.
+const (
+	ActionChangeTypeAdded   ActionChangeType = "added"
+	ActionChangeTypeChanged ActionChangeType = "changed"
+	ActionChangeTypeRemoved ActionChangeType = "removed"
+)
+
+// Valid indicates whether the value is a known member of the ActionChangeType enum.
+func (e ActionChangeType) Valid() bool {
+	switch e {
+	case ActionChangeTypeAdded:
+		return true
+	case ActionChangeTypeChanged:
+		return true
+	case ActionChangeTypeRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionItemChecksConfigured.
+const (
+	ActionItemChecksConfiguredNotSupported ActionItemChecksConfigured = "not_supported"
+	ActionItemChecksConfiguredSupported    ActionItemChecksConfigured = "supported"
+)
+
+// Valid indicates whether the value is a known member of the ActionItemChecksConfigured enum.
+func (e ActionItemChecksConfigured) Valid() bool {
+	switch e {
+	case ActionItemChecksConfiguredNotSupported:
+		return true
+	case ActionItemChecksConfiguredSupported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionItemChecksObserved.
+const (
+	ActionItemChecksObservedNotSupported ActionItemChecksObserved = "not_supported"
+	ActionItemChecksObservedSupported    ActionItemChecksObserved = "supported"
+)
+
+// Valid indicates whether the value is a known member of the ActionItemChecksObserved enum.
+func (e ActionItemChecksObserved) Valid() bool {
+	switch e {
+	case ActionItemChecksObservedNotSupported:
+		return true
+	case ActionItemChecksObservedSupported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionItemType.
+const (
+	ActionItemTypeAwsIam ActionItemType = "aws_iam"
+)
+
+// Valid indicates whether the value is a known member of the ActionItemType enum.
+func (e ActionItemType) Valid() bool {
+	switch e {
+	case ActionItemTypeAwsIam:
+		return true
+	default:
+		return false
+	}
+}
 
 // Defines values for AuthMethod.
 const (
@@ -75,6 +250,30 @@ func (e AwsDeploymentMethod) Valid() bool {
 	}
 }
 
+// Defines values for AwsPermissionGroupStatusKey.
+const (
+	AwsPermissionGroupStatusKeyAccessMap      AwsPermissionGroupStatusKey = "access_map"
+	AwsPermissionGroupStatusKeyAiServices     AwsPermissionGroupStatusKey = "ai_services"
+	AwsPermissionGroupStatusKeyCloudtrailLogs AwsPermissionGroupStatusKey = "cloudtrail_logs"
+	AwsPermissionGroupStatusKeyKubernetes     AwsPermissionGroupStatusKey = "kubernetes"
+)
+
+// Valid indicates whether the value is a known member of the AwsPermissionGroupStatusKey enum.
+func (e AwsPermissionGroupStatusKey) Valid() bool {
+	switch e {
+	case AwsPermissionGroupStatusKeyAccessMap:
+		return true
+	case AwsPermissionGroupStatusKeyAiServices:
+		return true
+	case AwsPermissionGroupStatusKeyCloudtrailLogs:
+		return true
+	case AwsPermissionGroupStatusKeyKubernetes:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AzureDeploymentMethod.
 const (
 	AzureDeploymentMethodCli       AzureDeploymentMethod = "cli"
@@ -114,6 +313,33 @@ func (e AzureLogStream) Valid() bool {
 	}
 }
 
+// Defines values for AzurePermissionGroupStatusKey.
+const (
+	AzurePermissionGroupStatusKeyAccessMap         AzurePermissionGroupStatusKey = "access_map"
+	AzurePermissionGroupStatusKeyActivityLogs      AzurePermissionGroupStatusKey = "activity_logs"
+	AzurePermissionGroupStatusKeyEntraLogs         AzurePermissionGroupStatusKey = "entra_logs"
+	AzurePermissionGroupStatusKeyIdentityDirectory AzurePermissionGroupStatusKey = "identity_directory"
+	AzurePermissionGroupStatusKeyKubernetes        AzurePermissionGroupStatusKey = "kubernetes"
+)
+
+// Valid indicates whether the value is a known member of the AzurePermissionGroupStatusKey enum.
+func (e AzurePermissionGroupStatusKey) Valid() bool {
+	switch e {
+	case AzurePermissionGroupStatusKeyAccessMap:
+		return true
+	case AzurePermissionGroupStatusKeyActivityLogs:
+		return true
+	case AzurePermissionGroupStatusKeyEntraLogs:
+		return true
+	case AzurePermissionGroupStatusKeyIdentityDirectory:
+		return true
+	case AzurePermissionGroupStatusKeyKubernetes:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Cloud.
 const (
 	CloudAws   Cloud = "aws"
@@ -147,6 +373,24 @@ func (e CortexCloudSecurityLevel) Valid() bool {
 	case CortexCloudSecurityLevelAdvanced:
 		return true
 	case CortexCloudSecurityLevelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreatorKind.
+const (
+	CreatorKindServiceAccount CreatorKind = "service_account"
+	CreatorKindUser           CreatorKind = "user"
+)
+
+// Valid indicates whether the value is a known member of the CreatorKind enum.
+func (e CreatorKind) Valid() bool {
+	switch e {
+	case CreatorKindServiceAccount:
+		return true
+	case CreatorKindUser:
 		return true
 	default:
 		return false
@@ -243,6 +487,7 @@ func (e DiscoveryState) Valid() bool {
 // Defines values for ErrorEnvelopeErrorCode.
 const (
 	ErrorEnvelopeErrorCodeAlreadyExists           ErrorEnvelopeErrorCode = "already_exists"
+	ErrorEnvelopeErrorCodeChangeNotSupported      ErrorEnvelopeErrorCode = "change_not_supported"
 	ErrorEnvelopeErrorCodeConflict                ErrorEnvelopeErrorCode = "conflict"
 	ErrorEnvelopeErrorCodeConnectionCheckFailed   ErrorEnvelopeErrorCode = "connection_check_failed"
 	ErrorEnvelopeErrorCodeDeletionProtected       ErrorEnvelopeErrorCode = "deletion_protected"
@@ -254,6 +499,7 @@ const (
 	ErrorEnvelopeErrorCodeInvalidRequest          ErrorEnvelopeErrorCode = "invalid_request"
 	ErrorEnvelopeErrorCodeLimitExceeded           ErrorEnvelopeErrorCode = "limit_exceeded"
 	ErrorEnvelopeErrorCodeNotFound                ErrorEnvelopeErrorCode = "not_found"
+	ErrorEnvelopeErrorCodeObservedNotAvailable    ErrorEnvelopeErrorCode = "observed_not_available"
 	ErrorEnvelopeErrorCodePreconditionFailed      ErrorEnvelopeErrorCode = "precondition_failed"
 	ErrorEnvelopeErrorCodeRateLimited             ErrorEnvelopeErrorCode = "rate_limited"
 	ErrorEnvelopeErrorCodeTargetNotAllowed        ErrorEnvelopeErrorCode = "target_not_allowed"
@@ -267,6 +513,8 @@ const (
 func (e ErrorEnvelopeErrorCode) Valid() bool {
 	switch e {
 	case ErrorEnvelopeErrorCodeAlreadyExists:
+		return true
+	case ErrorEnvelopeErrorCodeChangeNotSupported:
 		return true
 	case ErrorEnvelopeErrorCodeConflict:
 		return true
@@ -289,6 +537,8 @@ func (e ErrorEnvelopeErrorCode) Valid() bool {
 	case ErrorEnvelopeErrorCodeLimitExceeded:
 		return true
 	case ErrorEnvelopeErrorCodeNotFound:
+		return true
+	case ErrorEnvelopeErrorCodeObservedNotAvailable:
 		return true
 	case ErrorEnvelopeErrorCodePreconditionFailed:
 		return true
@@ -339,6 +589,78 @@ func (e GcpDeploymentMethod) Valid() bool {
 	case GcpDeploymentMethodCli:
 		return true
 	case GcpDeploymentMethodTerraform:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GcpPermissionGroupStatusKey.
+const (
+	GcpPermissionGroupStatusKeyAccessMap          GcpPermissionGroupStatusKey = "access_map"
+	GcpPermissionGroupStatusKeyAdminActivityLogs  GcpPermissionGroupStatusKey = "admin_activity_logs"
+	GcpPermissionGroupStatusKeyDataAccessLogs     GcpPermissionGroupStatusKey = "data_access_logs"
+	GcpPermissionGroupStatusKeyWorkspaceDirectory GcpPermissionGroupStatusKey = "workspace_directory"
+)
+
+// Valid indicates whether the value is a known member of the GcpPermissionGroupStatusKey enum.
+func (e GcpPermissionGroupStatusKey) Valid() bool {
+	switch e {
+	case GcpPermissionGroupStatusKeyAccessMap:
+		return true
+	case GcpPermissionGroupStatusKeyAdminActivityLogs:
+		return true
+	case GcpPermissionGroupStatusKeyDataAccessLogs:
+		return true
+	case GcpPermissionGroupStatusKeyWorkspaceDirectory:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImpactAnalysisPartStatus.
+const (
+	ImpactAnalysisPartStatusFailed         ImpactAnalysisPartStatus = "failed"
+	ImpactAnalysisPartStatusFinished       ImpactAnalysisPartStatus = "finished"
+	ImpactAnalysisPartStatusNotSupported   ImpactAnalysisPartStatus = "not_supported"
+	ImpactAnalysisPartStatusResultsExpired ImpactAnalysisPartStatus = "results_expired"
+	ImpactAnalysisPartStatusRunning        ImpactAnalysisPartStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ImpactAnalysisPartStatus enum.
+func (e ImpactAnalysisPartStatus) Valid() bool {
+	switch e {
+	case ImpactAnalysisPartStatusFailed:
+		return true
+	case ImpactAnalysisPartStatusFinished:
+		return true
+	case ImpactAnalysisPartStatusNotSupported:
+		return true
+	case ImpactAnalysisPartStatusResultsExpired:
+		return true
+	case ImpactAnalysisPartStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImpactAnalysisStatus.
+const (
+	ImpactAnalysisStatusFailed   ImpactAnalysisStatus = "failed"
+	ImpactAnalysisStatusFinished ImpactAnalysisStatus = "finished"
+	ImpactAnalysisStatusRunning  ImpactAnalysisStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ImpactAnalysisStatus enum.
+func (e ImpactAnalysisStatus) Valid() bool {
+	switch e {
+	case ImpactAnalysisStatusFailed:
+		return true
+	case ImpactAnalysisStatusFinished:
+		return true
+	case ImpactAnalysisStatusRunning:
 		return true
 	default:
 		return false
@@ -618,6 +940,51 @@ func (e NotificationRecipientMemberType) Valid() bool {
 	}
 }
 
+// Defines values for PermissionGroupStatus.
+const (
+	PermissionGroupStatusCantCheck          PermissionGroupStatus = "cant_check"
+	PermissionGroupStatusCoverage           PermissionGroupStatus = "coverage"
+	PermissionGroupStatusGranted            PermissionGroupStatus = "granted"
+	PermissionGroupStatusMissingPermissions PermissionGroupStatus = "missing_permissions"
+	PermissionGroupStatusNeedsAdmin         PermissionGroupStatus = "needs_admin"
+	PermissionGroupStatusNeedsAttention     PermissionGroupStatus = "needs_attention"
+	PermissionGroupStatusNotDeployed        PermissionGroupStatus = "not_deployed"
+	PermissionGroupStatusNotGranted         PermissionGroupStatus = "not_granted"
+	PermissionGroupStatusNotStreaming       PermissionGroupStatus = "not_streaming"
+	PermissionGroupStatusTurnedOff          PermissionGroupStatus = "turned_off"
+	PermissionGroupStatusUnreachable        PermissionGroupStatus = "unreachable"
+)
+
+// Valid indicates whether the value is a known member of the PermissionGroupStatus enum.
+func (e PermissionGroupStatus) Valid() bool {
+	switch e {
+	case PermissionGroupStatusCantCheck:
+		return true
+	case PermissionGroupStatusCoverage:
+		return true
+	case PermissionGroupStatusGranted:
+		return true
+	case PermissionGroupStatusMissingPermissions:
+		return true
+	case PermissionGroupStatusNeedsAdmin:
+		return true
+	case PermissionGroupStatusNeedsAttention:
+		return true
+	case PermissionGroupStatusNotDeployed:
+		return true
+	case PermissionGroupStatusNotGranted:
+		return true
+	case PermissionGroupStatusNotStreaming:
+		return true
+	case PermissionGroupStatusTurnedOff:
+		return true
+	case PermissionGroupStatusUnreachable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PrincipalKind.
 const (
 	PrincipalKindServiceAccount PrincipalKind = "service_account"
@@ -627,6 +994,39 @@ const (
 func (e PrincipalKind) Valid() bool {
 	switch e {
 	case PrincipalKindServiceAccount:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ServiceChangeState.
+const (
+	ServiceChangeStateAdded         ServiceChangeState = "added"
+	ServiceChangeStateBroadened     ServiceChangeState = "broadened"
+	ServiceChangeStateMixed         ServiceChangeState = "mixed"
+	ServiceChangeStateNarrowed      ServiceChangeState = "narrowed"
+	ServiceChangeStateNotApplicable ServiceChangeState = "not_applicable"
+	ServiceChangeStateRemoved       ServiceChangeState = "removed"
+	ServiceChangeStateUnchanged     ServiceChangeState = "unchanged"
+)
+
+// Valid indicates whether the value is a known member of the ServiceChangeState enum.
+func (e ServiceChangeState) Valid() bool {
+	switch e {
+	case ServiceChangeStateAdded:
+		return true
+	case ServiceChangeStateBroadened:
+		return true
+	case ServiceChangeStateMixed:
+		return true
+	case ServiceChangeStateNarrowed:
+		return true
+	case ServiceChangeStateNotApplicable:
+		return true
+	case ServiceChangeStateRemoved:
+		return true
+	case ServiceChangeStateUnchanged:
 		return true
 	default:
 		return false
@@ -705,6 +1105,101 @@ func (e ListNotificationRulesParamsEnabled) Valid() bool {
 	}
 }
 
+// AccessLevel defines model for AccessLevel.
+type AccessLevel string
+
+// AccessPathAction defines model for AccessPathAction.
+type AccessPathAction struct {
+	// Action An IAM action, such as `s3:PutObject`.
+	Action string `json:"action"`
+
+	// ChangeType How the change affects one action of an access path.
+	//
+	// - `removed`: the action is no longer allowed.
+	// - `changed`: the action stays allowed, under different conditions.
+	// - `added`: the action becomes allowed.
+	ChangeType ActionChangeType `json:"changeType"`
+}
+
+// AccessPathChange defines model for AccessPathChange.
+type AccessPathChange struct {
+	AccessLevels []AccessLevel `json:"accessLevels"`
+
+	// AccessStatus What the events your cloud records say about the use of an access path, over the observation window of the cloud data the impact analysis ran on.
+	//
+	// - `observed`: the events show the access path in use.
+	// - `not_observed`: Act read the events of the window and saw no use.
+	// - `not_observable`: Act cannot tell: your cloud does not record the events that would show this use, or the window has too few days of them. Treat the access path as possibly in use.
+	AccessStatus AccessStatus       `json:"accessStatus"`
+	Actions      []AccessPathAction `json:"actions"`
+
+	// ChangeType How the change affects an access path.
+	//
+	// - `removed`: every action the change affects on this path is no longer allowed. Other actions on the path may stay.
+	// - `changed`: every action the change affects on this path stays allowed, under different conditions.
+	// - `added`: every action the change affects on this path becomes allowed. The path may have existed before.
+	// - `mixed`: the change affects the access path's actions in more than one of these ways.
+	ChangeType     AccessPathChangeType `json:"changeType"`
+	LastObservedAt *time.Time           `json:"lastObservedAt"`
+	Source         ServiceRef           `json:"source"`
+	Target         ServiceRef           `json:"target"`
+}
+
+// AccessPathChangePage defines model for AccessPathChangePage.
+type AccessPathChangePage struct {
+	// Coverage What the results stand on.
+	Coverage      ConfiguredCoverage `json:"coverage"`
+	NextPageToken *string            `json:"nextPageToken"`
+	Results       []AccessPathChange `json:"results"`
+}
+
+// AccessPathChangeType How the change affects an access path.
+//
+// - `removed`: every action the change affects on this path is no longer allowed. Other actions on the path may stay.
+// - `changed`: every action the change affects on this path stays allowed, under different conditions.
+// - `added`: every action the change affects on this path becomes allowed. The path may have existed before.
+// - `mixed`: the change affects the access path's actions in more than one of these ways.
+type AccessPathChangeType string
+
+// AccessPathCounts Changed access paths by how the change affects them.
+type AccessPathCounts struct {
+	Added   int `json:"added"`
+	Changed int `json:"changed"`
+	Mixed   int `json:"mixed"`
+	Removed int `json:"removed"`
+
+	// RemovedAndNotObservable `removed` access paths whose use Act cannot tell from the events your cloud records. The change may block them too. A `mixed` path can lose such an action too.
+	RemovedAndNotObservable int `json:"removedAndNotObservable"`
+
+	// RemovedAndObserved `removed` access paths the events your cloud records show in use: access the change would block. A `mixed` path can also lose an action in use, so read `?changeType=mixed` too.
+	RemovedAndObserved int `json:"removedAndObserved"`
+	Total              int `json:"total"`
+}
+
+// AccessStatus What the events your cloud records say about the use of an access path, over the observation window of the cloud data the impact analysis ran on.
+//
+// - `observed`: the events show the access path in use.
+// - `not_observed`: Act read the events of the window and saw no use.
+// - `not_observable`: Act cannot tell: your cloud does not record the events that would show this use, or the window has too few days of them. Treat the access path as possibly in use.
+type AccessStatus string
+
+// AccountChangeOperation defines model for AccountChangeOperation.
+type AccountChangeOperation string
+
+// AccountChangeType defines model for AccountChangeType.
+type AccountChangeType string
+
+// AccountMove Moves one AWS account into another organizational unit, in its own organization or another one that Act scans.
+type AccountMove struct {
+	// AccountID The 12-digit ID of the AWS account to move.
+	AccountID string                 `json:"accountId"`
+	Operation AccountChangeOperation `json:"operation"`
+
+	// TargetOuArn The ARN of the organizational unit, or the organization root, the account moves into.
+	TargetOuArn string            `json:"targetOuArn"`
+	Type        AccountChangeType `json:"type"`
+}
+
 // ActUser defines model for ActUser.
 type ActUser struct {
 	Email string  `json:"email"`
@@ -716,6 +1211,68 @@ type ActUser struct {
 type ActUserList struct {
 	Items []ActUser `json:"items"`
 }
+
+// ActionChangeType How the change affects one action of an access path.
+//
+// - `removed`: the action is no longer allowed.
+// - `changed`: the action stays allowed, under different conditions.
+// - `added`: the action becomes allowed.
+type ActionChangeType string
+
+// ActionItem defines model for ActionItem.
+type ActionItem struct {
+	Changes []AccountMove `json:"changes"`
+
+	// Checks The parts of an impact analysis this change can get.
+	//
+	// - `supported`: the change can get this part.
+	// - `not_supported`: the change cannot get this part, and an impact analysis reads `not_supported` for it.
+	Checks      ActionItemChecks `json:"checks"`
+	CreatedAt   time.Time        `json:"createdAt"`
+	CreatedBy   Creator          `json:"createdBy"`
+	DisplayName string           `json:"displayName"`
+	ID          string           `json:"id"`
+
+	// Type What the action item changes. `aws_iam` changes AWS IAM or AWS Organizations.
+	Type      ActionItemType `json:"type"`
+	UpdatedAt time.Time      `json:"updatedAt"`
+
+	// VersionID The active version of the action item.
+	VersionID string `json:"versionId"`
+}
+
+// ActionItemChecks The parts of an impact analysis this change can get.
+//
+// - `supported`: the change can get this part.
+// - `not_supported`: the change cannot get this part, and an impact analysis reads `not_supported` for it.
+type ActionItemChecks struct {
+	// Configured What the change does to access paths.
+	Configured ActionItemChecksConfigured `json:"configured"`
+
+	// Observed How the change judges the events your cloud records over a window.
+	Observed ActionItemChecksObserved `json:"observed"`
+}
+
+// ActionItemChecksConfigured What the change does to access paths.
+type ActionItemChecksConfigured string
+
+// ActionItemChecksObserved How the change judges the events your cloud records over a window.
+type ActionItemChecksObserved string
+
+// ActionItemCreate An action item draft to create.
+type ActionItemCreate struct {
+	// Changes Exactly one account move.
+	Changes []AccountMove `json:"changes"`
+
+	// DisplayName Leading and trailing spaces are trimmed; 1 to 200 characters after trimming.
+	DisplayName string `json:"displayName"`
+
+	// Type What the action item changes. `aws_iam` changes AWS IAM or AWS Organizations.
+	Type ActionItemType `json:"type"`
+}
+
+// ActionItemType What the action item changes. `aws_iam` changes AWS IAM or AWS Organizations.
+type ActionItemType string
 
 // AuthMethod defines model for AuthMethod.
 type AuthMethod string
@@ -751,6 +1308,9 @@ type AwsDeployment struct {
 	Name                            string           `json:"name"`
 	Organization                    *AwsOrganization `json:"organization"`
 
+	// PermissionGroups Preview. Each permission group with whether it is on and its status
+	PermissionGroups *[]AwsPermissionGroupStatus `json:"permissionGroups,omitempty"`
+
 	// PermissionsBoundaryPolicy Deprecated: the management policy; use managementPermissionsBoundaryPolicy
 	PermissionsBoundaryPolicy *string `json:"permissionsBoundaryPolicy"`
 	RoleArn                   *string `json:"roleArn"`
@@ -771,6 +1331,9 @@ type AwsDeploymentCreate struct {
 	DeploymentMethod     *AwsDeploymentMethod `json:"deploymentMethod,omitempty"`
 	DisabledCapabilities *[]AwsCapability     `json:"disabledCapabilities,omitempty"`
 	ExternalIDKeyVersion *int                 `json:"externalIdKeyVersion,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with disabledCapabilities
+	Groups *AwsPermissionGroupsInput `json:"groups,omitempty"`
 
 	// ManagementPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated
 	ManagementPermissionsBoundaryPolicy *string `json:"managementPermissionsBoundaryPolicy,omitempty"`
@@ -797,6 +1360,9 @@ type AwsDeploymentPatch struct {
 	DeletionProtection   *bool                `json:"deletionProtection,omitempty"`
 	DeploymentMethod     *AwsDeploymentMethod `json:"deploymentMethod,omitempty"`
 	DisabledCapabilities *[]AwsCapability     `json:"disabledCapabilities,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with disabledCapabilities
+	Groups *AwsPermissionGroupsInput `json:"groups,omitempty"`
 
 	// ManagementPermissionsBoundaryPolicy The IAM policy Act uses as the permissions boundary of its role in the organization's management account, or in the account of an account deployment: the name of a customer managed policy with its path if it has one, or the ARN of an AWS managed policy. Saving it records the choice and renders it into the deployment; it does not change a role that is already deployed until the deployment is updated
 	ManagementPermissionsBoundaryPolicy *string `json:"managementPermissionsBoundaryPolicy,omitempty"`
@@ -901,6 +1467,37 @@ type AwsOrganizationPatch struct {
 	RootID                *string   `json:"rootId,omitempty"`
 }
 
+// AwsPermissionGroupStatus defines model for AwsPermissionGroupStatus.
+type AwsPermissionGroupStatus struct {
+	Key AwsPermissionGroupStatusKey `json:"key"`
+	On  bool                        `json:"on"`
+
+	// Status The status the Act app shows for the group. turned_off: the group is not chosen. granted: deployed and verified. not_granted: the connector is still being set up. not_deployed: the group's permissions are not deployed. cant_check: Act has no verification result. missing_permissions, not_streaming, unreachable, coverage: the verification failed for that reason. needs_admin: the fix needs an admin. needs_attention: other failures
+	Status PermissionGroupStatus `json:"status"`
+}
+
+// AwsPermissionGroupStatusKey defines model for AwsPermissionGroupStatus.Key.
+type AwsPermissionGroupStatusKey string
+
+// AwsPermissionGroupsInput Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with disabledCapabilities
+type AwsPermissionGroupsInput struct {
+	AccessMap *struct {
+		On bool `json:"on"`
+	} `json:"access_map,omitempty"`
+	AiServices *struct {
+		On bool `json:"on"`
+	} `json:"ai_services,omitempty"`
+	CloudtrailLogs *struct {
+		Details *struct {
+			Bucket *string `json:"bucket,omitempty"`
+		} `json:"details,omitempty"`
+		On bool `json:"on"`
+	} `json:"cloudtrail_logs,omitempty"`
+	Kubernetes *struct {
+		On bool `json:"on"`
+	} `json:"kubernetes,omitempty"`
+}
+
 // AzureDeployment defines model for AzureDeployment.
 type AzureDeployment struct {
 	AzureTenantID string `json:"azureTenantId"`
@@ -919,7 +1516,10 @@ type AzureDeployment struct {
 	IncludeEntraID     bool                    `json:"includeEntraId"`
 	ManagementGroupID  *string                 `json:"managementGroupId"`
 	Name               string                  `json:"name"`
-	ServicePrincipalID *string                 `json:"servicePrincipalId"`
+
+	// PermissionGroups Preview. Each permission group with whether it is on and its status
+	PermissionGroups   *[]AzurePermissionGroupStatus `json:"permissionGroups,omitempty"`
+	ServicePrincipalID *string                       `json:"servicePrincipalId"`
 
 	// Status pending_consent: Azure only, waiting for an Entra admin to approve Act in the directory
 	Status          DeploymentStatus    `json:"status"`
@@ -935,11 +1535,14 @@ type AzureDeploymentCreate struct {
 	DeletionProtection *bool                  `json:"deletionProtection,omitempty"`
 	DeploymentID       string                 `json:"deploymentId"`
 	DeploymentMethod   *AzureDeploymentMethod `json:"deploymentMethod,omitempty"`
-	IncludeEntraID     *bool                  `json:"includeEntraId,omitempty"`
-	ManagementGroupID  *string                `json:"managementGroupId,omitempty"`
-	Name               *string                `json:"name,omitempty"`
-	ServicePrincipalID string                 `json:"servicePrincipalId"`
-	SubscriptionID     *string                `json:"subscriptionId,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with includeEntraId
+	Groups             *AzurePermissionGroupsInput `json:"groups,omitempty"`
+	IncludeEntraID     *bool                       `json:"includeEntraId,omitempty"`
+	ManagementGroupID  *string                     `json:"managementGroupId,omitempty"`
+	Name               *string                     `json:"name,omitempty"`
+	ServicePrincipalID string                      `json:"servicePrincipalId"`
+	SubscriptionID     *string                     `json:"subscriptionId,omitempty"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -952,9 +1555,12 @@ type AzureDeploymentMethod string
 type AzureDeploymentPatch struct {
 	DeletionProtection *bool                  `json:"deletionProtection,omitempty"`
 	DeploymentMethod   *AzureDeploymentMethod `json:"deploymentMethod,omitempty"`
-	IncludeEntraID     *bool                  `json:"includeEntraId,omitempty"`
-	Name               *string                `json:"name,omitempty"`
-	ServicePrincipalID *string                `json:"servicePrincipalId,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with includeEntraId
+	Groups             *AzurePermissionGroupsInput `json:"groups,omitempty"`
+	IncludeEntraID     *bool                       `json:"includeEntraId,omitempty"`
+	Name               *string                     `json:"name,omitempty"`
+	ServicePrincipalID *string                     `json:"servicePrincipalId,omitempty"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -1048,6 +1654,45 @@ type AzureOnboarding struct {
 	TenantConsented bool `json:"tenantConsented"`
 }
 
+// AzurePermissionGroupStatus defines model for AzurePermissionGroupStatus.
+type AzurePermissionGroupStatus struct {
+	Key AzurePermissionGroupStatusKey `json:"key"`
+	On  bool                          `json:"on"`
+
+	// Status The status the Act app shows for the group. turned_off: the group is not chosen. granted: deployed and verified. not_granted: the connector is still being set up. not_deployed: the group's permissions are not deployed. cant_check: Act has no verification result. missing_permissions, not_streaming, unreachable, coverage: the verification failed for that reason. needs_admin: the fix needs an admin. needs_attention: other failures
+	Status PermissionGroupStatus `json:"status"`
+}
+
+// AzurePermissionGroupStatusKey defines model for AzurePermissionGroupStatus.Key.
+type AzurePermissionGroupStatusKey string
+
+// AzurePermissionGroupsInput Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. Cannot be sent with includeEntraId
+type AzurePermissionGroupsInput struct {
+	AccessMap *struct {
+		On bool `json:"on"`
+	} `json:"access_map,omitempty"`
+	ActivityLogs *struct {
+		Details *struct {
+			Region         string `json:"region"`
+			SubscriptionID string `json:"subscriptionId"`
+		} `json:"details,omitempty"`
+		On bool `json:"on"`
+	} `json:"activity_logs,omitempty"`
+	EntraLogs *struct {
+		Details *struct {
+			Region         string `json:"region"`
+			SubscriptionID string `json:"subscriptionId"`
+		} `json:"details,omitempty"`
+		On bool `json:"on"`
+	} `json:"entra_logs,omitempty"`
+	IdentityDirectory *struct {
+		On bool `json:"on"`
+	} `json:"identity_directory,omitempty"`
+	Kubernetes *struct {
+		On bool `json:"on"`
+	} `json:"kubernetes,omitempty"`
+}
+
 // CleanupItem defines model for CleanupItem.
 type CleanupItem struct {
 	Description string `json:"description"`
@@ -1057,8 +1702,46 @@ type CleanupItem struct {
 // Cloud defines model for Cloud.
 type Cloud string
 
+// ConfiguredCoverage What the results stand on.
+type ConfiguredCoverage struct {
+	// DataAsOf When Act last read the cloud data these results stand on.
+	DataAsOf time.Time `json:"dataAsOf"`
+}
+
+// ConfiguredImpact What the change does to access paths, computed on the latest cloud data.
+type ConfiguredImpact struct {
+	// AccessPaths Present when `status` is `finished`.
+	AccessPaths *AccessPathCounts `json:"accessPaths"`
+	CompletedAt *time.Time        `json:"completedAt"`
+
+	// DataAsOf When Act last read the cloud data this part ran on.
+	DataAsOf *time.Time `json:"dataAsOf"`
+
+	// Failure Why the part failed, when `status` is `failed`.
+	Failure *ImpactAnalysisFailure `json:"failure"`
+
+	// Status Where one part of the impact analysis stands.
+	//
+	// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+	// - `finished`: the results are ready. Final: read the counts and the lists.
+	// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+	// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+	// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
+	Status ImpactAnalysisPartStatus `json:"status"`
+}
+
 // CortexCloudSecurityLevel defines model for CortexCloudSecurityLevel.
 type CortexCloudSecurityLevel string
+
+// Creator defines model for Creator.
+type Creator struct {
+	ID   string      `json:"id"`
+	Kind CreatorKind `json:"kind"`
+	Name *string     `json:"name"`
+}
+
+// CreatorKind defines model for CreatorKind.
+type CreatorKind string
 
 // DeploymentChangeSource defines model for DeploymentChangeSource.
 type DeploymentChangeSource string
@@ -1167,40 +1850,53 @@ type Federation struct {
 
 // GcpDeployment defines model for GcpDeployment.
 type GcpDeployment struct {
-	ConsoleURL                  *string                 `json:"consoleUrl"`
-	CreatedAt                   time.Time               `json:"createdAt"`
-	CreatedVia                  *DeploymentChangeSource `json:"createdVia"`
-	DeletionProtection          bool                    `json:"deletionProtection"`
-	DeployedVersion             *string                 `json:"deployedVersion"`
-	DeploymentMethod            GcpDeploymentMethod     `json:"deploymentMethod"`
-	ErrorCode                   *string                 `json:"errorCode"`
-	ErrorMessage                *string                 `json:"errorMessage"`
-	ID                          string                  `json:"id"`
-	Name                        string                  `json:"name"`
-	OrganizationID              *string                 `json:"organizationId"`
-	ProjectID                   *string                 `json:"projectId"`
-	ServiceAccountEmail         string                  `json:"serviceAccountEmail"`
-	ServiceAccountProjectID     string                  `json:"serviceAccountProjectId"`
-	ServiceAccountProjectNumber string                  `json:"serviceAccountProjectNumber"`
+	// ActPrincipal Principal the service account trusts; null for a deployment created before its binding was recorded, or one on its own workload identity pool
+	ActPrincipal       *string                 `json:"actPrincipal"`
+	ConsoleURL         *string                 `json:"consoleUrl"`
+	CreatedAt          time.Time               `json:"createdAt"`
+	CreatedVia         *DeploymentChangeSource `json:"createdVia"`
+	DeletionProtection bool                    `json:"deletionProtection"`
+	DeployedVersion    *string                 `json:"deployedVersion"`
+	DeploymentMethod   GcpDeploymentMethod     `json:"deploymentMethod"`
+	ErrorCode          *string                 `json:"errorCode"`
+	ErrorMessage       *string                 `json:"errorMessage"`
+	ID                 string                  `json:"id"`
+	Name               string                  `json:"name"`
+	OrganizationID     *string                 `json:"organizationId"`
+
+	// PermissionGroups Preview. Each permission group with whether it is on and its status
+	PermissionGroups *[]GcpPermissionGroupStatus `json:"permissionGroups,omitempty"`
+	ProjectID        *string                     `json:"projectId"`
+
+	// ServiceAccountEmail Null until the deployment is verified
+	ServiceAccountEmail *string `json:"serviceAccountEmail"`
+
+	// ServiceAccountProjectID Null for a deployment created before it recorded its host
+	ServiceAccountProjectID *string `json:"serviceAccountProjectId"`
+
+	// SessionBinding Role session name the pool admits for this deployment; null for a deployment created before it was recorded
+	SessionBinding *string `json:"sessionBinding"`
 
 	// Status pending_consent: Azure only, waiting for an Entra admin to approve Act in the directory
 	Status                   DeploymentStatus    `json:"status"`
 	Tags                     map[string]string   `json:"tags"`
 	UpdateAvailable          bool                `json:"updateAvailable"`
 	Warnings                 []DeploymentWarning `json:"warnings"`
-	WorkloadIdentityProvider string              `json:"workloadIdentityProvider"`
+	WorkloadIdentityProvider *string             `json:"workloadIdentityProvider"`
 }
 
 // GcpDeploymentCreate A GCP project or organization to connect. Act derives the service account and workload identity provider from the deployment id; it never takes them from the request.
 type GcpDeploymentCreate struct {
-	DeletionProtection          *bool                `json:"deletionProtection,omitempty"`
-	DeploymentID                string               `json:"deploymentId"`
-	DeploymentMethod            *GcpDeploymentMethod `json:"deploymentMethod,omitempty"`
-	Name                        *string              `json:"name,omitempty"`
-	OrganizationID              *string              `json:"organizationId,omitempty"`
-	ProjectID                   *string              `json:"projectId,omitempty"`
-	ServiceAccountProjectID     *string              `json:"serviceAccountProjectId,omitempty"`
-	ServiceAccountProjectNumber string               `json:"serviceAccountProjectNumber"`
+	DeletionProtection *bool                `json:"deletionProtection,omitempty"`
+	DeploymentID       string               `json:"deploymentId"`
+	DeploymentMethod   *GcpDeploymentMethod `json:"deploymentMethod,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
+	Groups                  *GcpPermissionGroupsInput `json:"groups,omitempty"`
+	Name                    *string                   `json:"name,omitempty"`
+	OrganizationID          *string                   `json:"organizationId,omitempty"`
+	ProjectID               *string                   `json:"projectId,omitempty"`
+	ServiceAccountProjectID *string                   `json:"serviceAccountProjectId,omitempty"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -1213,7 +1909,10 @@ type GcpDeploymentMethod string
 type GcpDeploymentPatch struct {
 	DeletionProtection *bool                `json:"deletionProtection,omitempty"`
 	DeploymentMethod   *GcpDeploymentMethod `json:"deploymentMethod,omitempty"`
-	Name               *string              `json:"name,omitempty"`
+
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
+	Groups *GcpPermissionGroupsInput `json:"groups,omitempty"`
+	Name   *string                   `json:"name,omitempty"`
 
 	// Tags Up to 50 tags; keys 1-64 chars, values up to 256
 	Tags *map[string]string `json:"tags,omitempty"`
@@ -1221,11 +1920,8 @@ type GcpDeploymentPatch struct {
 
 // GcpOnboarding defines model for GcpOnboarding.
 type GcpOnboarding struct {
-	// ActAwsAccountID AWS account of the Act federation role the customer pool trusts
-	ActAwsAccountID string `json:"actAwsAccountId"`
-
-	// AttributeCondition Ready-made CEL condition for the workload identity pool provider
-	AttributeCondition    string   `json:"attributeCondition"`
+	// ActPrincipal Principal the service account must trust through workload identity federation
+	ActPrincipal          string   `json:"actPrincipal"`
 	CustomRolePermissions []string `json:"customRolePermissions"`
 
 	// DeploymentID Derived by Act from the tenant and the target; stable, unpredictable to others
@@ -1236,7 +1932,6 @@ type GcpOnboarding struct {
 
 	// ExistingDeployment The live deployment already holding this target, if any; import it instead of creating a new one
 	ExistingDeployment *ExistingDeployment `json:"existingDeployment"`
-	FederationRoleName string              `json:"federationRoleName"`
 
 	// ModuleSha256 Null until Act publishes versioned modules and templates
 	ModuleSha256 *string `json:"moduleSha256"`
@@ -1251,15 +1946,106 @@ type GcpOnboarding struct {
 	ModuleVersions *[]ModuleVersion `json:"moduleVersions"`
 
 	// PermissionsHash Null until Act publishes versioned modules and templates
-	PermissionsHash  *string  `json:"permissionsHash"`
-	PredefinedRoles  []string `json:"predefinedRoles"`
-	ServiceAccountID string   `json:"serviceAccountId"`
+	PermissionsHash     *string  `json:"permissionsHash"`
+	PredefinedRoles     []string `json:"predefinedRoles"`
+	ServiceAccountEmail string   `json:"serviceAccountEmail"`
+	ServiceAccountID    string   `json:"serviceAccountId"`
 
 	// SessionBinding Role session name Act uses for this deployment; the pool admits only it
-	SessionBinding             string `json:"sessionBinding"`
-	WorkloadIdentityPoolID     string `json:"workloadIdentityPoolId"`
-	WorkloadIdentityProviderID string `json:"workloadIdentityProviderId"`
+	SessionBinding           string `json:"sessionBinding"`
+	WorkloadIdentityPool     string `json:"workloadIdentityPool"`
+	WorkloadIdentityProvider string `json:"workloadIdentityProvider"`
 }
+
+// GcpPermissionGroupStatus defines model for GcpPermissionGroupStatus.
+type GcpPermissionGroupStatus struct {
+	Key GcpPermissionGroupStatusKey `json:"key"`
+	On  bool                        `json:"on"`
+
+	// Status The status the Act app shows for the group. turned_off: the group is not chosen. granted: deployed and verified. not_granted: the connector is still being set up. not_deployed: the group's permissions are not deployed. cant_check: Act has no verification result. missing_permissions, not_streaming, unreachable, coverage: the verification failed for that reason. needs_admin: the fix needs an admin. needs_attention: other failures
+	Status PermissionGroupStatus `json:"status"`
+}
+
+// GcpPermissionGroupStatusKey defines model for GcpPermissionGroupStatus.Key.
+type GcpPermissionGroupStatusKey string
+
+// GcpPermissionGroupsInput Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
+type GcpPermissionGroupsInput struct {
+	AccessMap *struct {
+		On bool `json:"on"`
+	} `json:"access_map,omitempty"`
+	AdminActivityLogs *struct {
+		Details *struct {
+			LogProjectID *string `json:"logProjectId,omitempty"`
+			Region       *string `json:"region,omitempty"`
+		} `json:"details,omitempty"`
+		On bool `json:"on"`
+	} `json:"admin_activity_logs,omitempty"`
+	DataAccessLogs *struct {
+		On bool `json:"on"`
+	} `json:"data_access_logs,omitempty"`
+	WorkspaceDirectory *struct {
+		On bool `json:"on"`
+	} `json:"workspace_directory,omitempty"`
+}
+
+// ImpactAnalysis The latest impact analysis of an action item's active version.
+type ImpactAnalysis struct {
+	ActionItemID string     `json:"actionItemId"`
+	CompletedAt  *time.Time `json:"completedAt"`
+
+	// Configured What the change does to access paths, computed on the latest cloud data.
+	Configured ConfiguredImpact `json:"configured"`
+
+	// Observed Present when the start gave a window.
+	Observed  *ObservedImpact `json:"observed"`
+	StartedAt time.Time       `json:"startedAt"`
+
+	// Status Where the impact analysis stands as a whole.
+	//
+	// - `running`: a part is still running. Not final: keep polling, and read `configured.status` to know when the access paths are ready.
+	// - `finished`: every part finished. A part whose results expired or that reads `not_supported` counts as finished. Final: read each part.
+	// - `failed`: a part failed. Final: read that part's `failure.code`, then start again with a new `Idempotency-Key` and a request that asks for that part.
+	Status ImpactAnalysisStatus `json:"status"`
+
+	// VersionID The version of the action item this impact analysis checked.
+	VersionID string `json:"versionId"`
+}
+
+// ImpactAnalysisFailure defines model for ImpactAnalysisFailure.
+type ImpactAnalysisFailure struct {
+	// Code A stable code for why the part failed. Treat a code not listed here like `run_failed`; either way, start again with a new `Idempotency-Key` and a request that asks for this part.
+	//
+	// - `run_failed`: the run did not finish.
+	// - `change_invalid`: the run refused the change, for example because the account left the organization after the draft was created. Check the change first.
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// ImpactAnalysisPartStatus Where one part of the impact analysis stands.
+//
+// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+// - `finished`: the results are ready. Final: read the counts and the lists.
+// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
+type ImpactAnalysisPartStatus string
+
+// ImpactAnalysisStart The window for the observed part. Times are read to the millisecond, and the window is rounded out to whole UTC hours. Leave the body out to get the configured part only.
+type ImpactAnalysisStart struct {
+	// End Where the observed window ends, after `start`. A future end keeps the observed part running until then.
+	End time.Time `json:"end"`
+
+	// Start Where the observed window starts, up to 90 days in the past.
+	Start time.Time `json:"start"`
+}
+
+// ImpactAnalysisStatus Where the impact analysis stands as a whole.
+//
+// - `running`: a part is still running. Not final: keep polling, and read `configured.status` to know when the access paths are ready.
+// - `finished`: every part finished. A part whose results expired or that reads `not_supported` counts as finished. Final: read each part.
+// - `failed`: a part failed. Final: read that part's `failure.code`, then start again with a new `Idempotency-Key` and a request that asks for that part.
+type ImpactAnalysisStatus string
 
 // InstallableIntegrationType defines model for InstallableIntegrationType.
 type InstallableIntegrationType string
@@ -1688,9 +2474,40 @@ type NotificationSlackAction struct {
 	// ChannelIds Slack channel IDs, each listed once; `GET /integrations/slack/channels` finds a public channel by name. Responses list them sorted.
 	ChannelIds []string `json:"channelIds"`
 
-	// IntegrationID A connected Slack integration, from `GET /integrations?type=slack`.
+	// IntegrationID A connected Slack integration: the `integrationId` of a channel from `GET /integrations/slack/channels`, or a Slack integration from `GET /integrations?type=slack`.
 	IntegrationID string `json:"integrationId"`
 }
+
+// ObservedEventCounts defines model for ObservedEventCounts.
+type ObservedEventCounts struct {
+	Total int `json:"total"`
+
+	// WouldBlock Events the change would block.
+	WouldBlock int `json:"wouldBlock"`
+}
+
+// ObservedImpact How the change judges the events your cloud records between `start` and `end`.
+type ObservedImpact struct {
+	CompletedAt *time.Time           `json:"completedAt"`
+	End         time.Time            `json:"end"`
+	Events      *ObservedEventCounts `json:"events"`
+
+	// Failure Why the part failed, when `status` is `failed`.
+	Failure *ImpactAnalysisFailure `json:"failure"`
+	Start   time.Time              `json:"start"`
+
+	// Status Where one part of the impact analysis stands.
+	//
+	// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+	// - `finished`: the results are ready. Final: read the counts and the lists.
+	// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+	// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+	// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
+	Status ImpactAnalysisPartStatus `json:"status"`
+}
+
+// PermissionGroupStatus The status the Act app shows for the group. turned_off: the group is not chosen. granted: deployed and verified. not_granted: the connector is still being set up. not_deployed: the group's permissions are not deployed. cant_check: Act has no verification result. missing_permissions, not_streaming, unreachable, coverage: the verification failed for that reason. needs_admin: the fix needs an admin. needs_attention: other failures
+type PermissionGroupStatus string
 
 // Principal defines model for Principal.
 type Principal struct {
@@ -1702,6 +2519,75 @@ type Principal struct {
 
 // PrincipalKind defines model for PrincipalKind.
 type PrincipalKind string
+
+// ServiceChange defines model for ServiceChange.
+type ServiceChange struct {
+	// ChangeState How the change affects a service's effective access.
+	//
+	// - `unchanged`: the access stays as it is.
+	// - `removed`: the access goes away.
+	// - `added`: the access appears where there was none.
+	// - `narrowed`: fewer actions are allowed.
+	// - `broadened`: more actions are allowed.
+	// - `mixed`: some actions are taken away and others allowed.
+	// - `not_applicable`: the service has no actions at that account, organizational unit or root.
+	ChangeState ServiceChangeState   `json:"changeState"`
+	DisplayName string               `json:"displayName"`
+	Levels      []ServiceLevelChange `json:"levels"`
+
+	// Service The AWS service key, such as `s3`.
+	Service string `json:"service"`
+
+	// TargetArn The account, organizational unit or root whose effective access this row shows.
+	TargetArn string `json:"targetArn"`
+}
+
+// ServiceChangePage defines model for ServiceChangePage.
+type ServiceChangePage struct {
+	// Coverage What the results stand on.
+	Coverage      ConfiguredCoverage `json:"coverage"`
+	NextPageToken *string            `json:"nextPageToken"`
+	Results       []ServiceChange    `json:"results"`
+}
+
+// ServiceChangeState How the change affects a service's effective access.
+//
+// - `unchanged`: the access stays as it is.
+// - `removed`: the access goes away.
+// - `added`: the access appears where there was none.
+// - `narrowed`: fewer actions are allowed.
+// - `broadened`: more actions are allowed.
+// - `mixed`: some actions are taken away and others allowed.
+// - `not_applicable`: the service has no actions at that account, organizational unit or root.
+type ServiceChangeState string
+
+// ServiceLevelChange defines model for ServiceLevelChange.
+type ServiceLevelChange struct {
+	// ChangeState How the change affects a service's effective access.
+	//
+	// - `unchanged`: the access stays as it is.
+	// - `removed`: the access goes away.
+	// - `added`: the access appears where there was none.
+	// - `narrowed`: fewer actions are allowed.
+	// - `broadened`: more actions are allowed.
+	// - `mixed`: some actions are taken away and others allowed.
+	// - `not_applicable`: the service has no actions at that account, organizational unit or root.
+	ChangeState ServiceChangeState `json:"changeState"`
+	Level       AccessLevel        `json:"level"`
+}
+
+// ServiceRef defines model for ServiceRef.
+type ServiceRef struct {
+	AccountID   *string `json:"accountId"`
+	AccountName *string `json:"accountName"`
+
+	// ID The service in Act, by its ARN for AWS services.
+	ID   string  `json:"id"`
+	Name *string `json:"name"`
+
+	// Type The service's resource type in Act, such as `aws_iam_role` or `aws_s3_bucket`.
+	Type *string `json:"type"`
+}
 
 // SlackChannel defines model for SlackChannel.
 type SlackChannel struct {
@@ -1738,6 +2624,30 @@ type Whoami struct {
 	TenantID          string      `json:"tenantId"`
 	TokenExpiresAt    time.Time   `json:"tokenExpiresAt"`
 	TokenScope        TokenScope  `json:"tokenScope"`
+}
+
+// CreateActionItemParams defines parameters for CreateActionItem.
+type CreateActionItemParams struct {
+	IdempotencyKey string `json:"idempotency-key"`
+}
+
+// StartImpactAnalysisParams defines parameters for StartImpactAnalysis.
+type StartImpactAnalysisParams struct {
+	IdempotencyKey string `json:"idempotency-key"`
+}
+
+// ListImpactAnalysisAccessPathsParams defines parameters for ListImpactAnalysisAccessPaths.
+type ListImpactAnalysisAccessPathsParams struct {
+	ChangeType   *AccessPathChangeType `form:"changeType,omitempty" json:"changeType,omitempty"`
+	AccessStatus *AccessStatus         `form:"accessStatus,omitempty" json:"accessStatus,omitempty"`
+	PageSize     *int                  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken    *string               `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// ListImpactAnalysisServicesParams defines parameters for ListImpactAnalysisServices.
+type ListImpactAnalysisServicesParams struct {
+	PageSize  *int    `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
 // ListDeploymentsParams defines parameters for ListDeployments.
@@ -1933,6 +2843,12 @@ type ListUsersParams struct {
 	Email openapi_types.Email `form:"email" json:"email"`
 }
 
+// CreateActionItemJSONRequestBody defines body for CreateActionItem for application/json ContentType.
+type CreateActionItemJSONRequestBody = ActionItemCreate
+
+// StartImpactAnalysisJSONRequestBody defines body for StartImpactAnalysis for application/json ContentType.
+type StartImpactAnalysisJSONRequestBody = ImpactAnalysisStart
+
 // CreateAwsDeploymentJSONRequestBody defines body for CreateAwsDeployment for application/json ContentType.
 type CreateAwsDeploymentJSONRequestBody = AwsDeploymentCreate
 
@@ -1977,6 +2893,27 @@ type ReplaceNotificationRuleJSONRequestBody = NotificationRuleWrite
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// CreateActionItem Create an action item draft
+	// (POST /v1/action-items)
+	CreateActionItem(w http.ResponseWriter, r *http.Request, params CreateActionItemParams)
+	// DeleteActionItem Discard an action item draft
+	// (DELETE /v1/action-items/{id})
+	DeleteActionItem(w http.ResponseWriter, r *http.Request, id string)
+	// GetActionItem Return one action item and its active version
+	// (GET /v1/action-items/{id})
+	GetActionItem(w http.ResponseWriter, r *http.Request, id string)
+	// GetImpactAnalysis Return the latest impact analysis of an action item's active version
+	// (GET /v1/action-items/{id}/impact-analysis)
+	GetImpactAnalysis(w http.ResponseWriter, r *http.Request, id string)
+	// StartImpactAnalysis Start an impact analysis of an action item's active version
+	// (POST /v1/action-items/{id}/impact-analysis)
+	StartImpactAnalysis(w http.ResponseWriter, r *http.Request, id string, params StartImpactAnalysisParams)
+	// ListImpactAnalysisAccessPaths List the access paths the latest impact analysis changes, one page at a time
+	// (GET /v1/action-items/{id}/impact-analysis/access-paths)
+	ListImpactAnalysisAccessPaths(w http.ResponseWriter, r *http.Request, id string, params ListImpactAnalysisAccessPathsParams)
+	// ListImpactAnalysisServices List effective access per AWS service before and after the change, one page at a time
+	// (GET /v1/action-items/{id}/impact-analysis/services)
+	ListImpactAnalysisServices(w http.ResponseWriter, r *http.Request, id string, params ListImpactAnalysisServicesParams)
 	// ListDeployments List the deployments of the calling tenant, one page at a time
 	// (GET /v1/deployments)
 	ListDeployments(w http.ResponseWriter, r *http.Request, params ListDeploymentsParams)
@@ -2128,6 +3065,319 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// CreateActionItem operation middleware
+func (siw *ServerInterfaceWrapper) CreateActionItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params CreateActionItemParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "idempotency-key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("idempotency-key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "idempotency-key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "idempotency-key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "idempotency-key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter idempotency-key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "idempotency-key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateActionItem(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteActionItem operation middleware
+func (siw *ServerInterfaceWrapper) DeleteActionItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteActionItem(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetActionItem operation middleware
+func (siw *ServerInterfaceWrapper) GetActionItem(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetActionItem(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetImpactAnalysis operation middleware
+func (siw *ServerInterfaceWrapper) GetImpactAnalysis(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetImpactAnalysis(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartImpactAnalysis operation middleware
+func (siw *ServerInterfaceWrapper) StartImpactAnalysis(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params StartImpactAnalysisParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "idempotency-key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("idempotency-key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "idempotency-key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "idempotency-key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "idempotency-key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter idempotency-key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "idempotency-key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartImpactAnalysis(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListImpactAnalysisAccessPaths operation middleware
+func (siw *ServerInterfaceWrapper) ListImpactAnalysisAccessPaths(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListImpactAnalysisAccessPathsParams
+
+	// ------------- Optional query parameter "changeType" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "changeType", r.URL.Query(), &params.ChangeType, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "changeType"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "changeType", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "accessStatus" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "accessStatus", r.URL.Query(), &params.AccessStatus, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "accessStatus"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "accessStatus", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pageSize", r.URL.Query(), &params.PageSize, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pageSize"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pageSize", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pageToken" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pageToken", r.URL.Query(), &params.PageToken, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pageToken"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pageToken", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListImpactAnalysisAccessPaths(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListImpactAnalysisServices operation middleware
+func (siw *ServerInterfaceWrapper) ListImpactAnalysisServices(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListImpactAnalysisServicesParams
+
+	// ------------- Optional query parameter "pageSize" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pageSize", r.URL.Query(), &params.PageSize, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pageSize"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pageSize", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "pageToken" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "pageToken", r.URL.Query(), &params.PageToken, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "pageToken"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pageToken", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListImpactAnalysisServices(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // ListDeployments operation middleware
 func (siw *ServerInterfaceWrapper) ListDeployments(w http.ResponseWriter, r *http.Request) {
@@ -4369,6 +5619,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/action-items", wrapper.CreateActionItem)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/action-items/{id}", wrapper.DeleteActionItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/action-items/{id}", wrapper.GetActionItem)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/action-items/{id}/impact-analysis", wrapper.GetImpactAnalysis)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/action-items/{id}/impact-analysis", wrapper.StartImpactAnalysis)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/action-items/{id}/impact-analysis/access-paths", wrapper.ListImpactAnalysisAccessPaths)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/action-items/{id}/impact-analysis/services", wrapper.ListImpactAnalysisServices)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/deployments", wrapper.ListDeployments)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/deployments/aws", wrapper.CreateAwsDeployment)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/deployments/aws/{id}", wrapper.DeleteAwsDeployment)
@@ -4418,6 +5675,1349 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/whoami", wrapper.GetWhoami)
 
 	return m
+}
+
+type CreateActionItemRequestObject struct {
+	Params CreateActionItemParams
+	Body   *CreateActionItemJSONRequestBody
+}
+
+type CreateActionItemResponseObject interface {
+	VisitCreateActionItemResponse(w http.ResponseWriter) error
+}
+
+type CreateActionItem201JSONResponse ActionItem
+
+func (response CreateActionItem201JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem400JSONResponse ErrorEnvelope
+
+func (response CreateActionItem400JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type CreateActionItem401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateActionItem401ResponseHeaders
+}
+
+func (response CreateActionItem401JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type CreateActionItem403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateActionItem403ResponseHeaders
+}
+
+func (response CreateActionItem403JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateActionItem409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateActionItem409ResponseHeaders
+}
+
+func (response CreateActionItem409JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem415JSONResponse ErrorEnvelope
+
+func (response CreateActionItem415JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem422JSONResponse ErrorEnvelope
+
+func (response CreateActionItem422JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateActionItem429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateActionItem429ResponseHeaders
+}
+
+func (response CreateActionItem429JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem500JSONResponse ErrorEnvelope
+
+func (response CreateActionItem500JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateActionItem503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateActionItem503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateActionItem503ResponseHeaders
+}
+
+func (response CreateActionItem503JSONResponse) VisitCreateActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItemRequestObject struct {
+	ID string `json:"id"`
+}
+
+type DeleteActionItemResponseObject interface {
+	VisitDeleteActionItemResponse(w http.ResponseWriter) error
+}
+
+type DeleteActionItem204Response struct {
+}
+
+func (response DeleteActionItem204Response) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteActionItem400JSONResponse ErrorEnvelope
+
+func (response DeleteActionItem400JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type DeleteActionItem401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteActionItem401ResponseHeaders
+}
+
+func (response DeleteActionItem401JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type DeleteActionItem403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteActionItem403ResponseHeaders
+}
+
+func (response DeleteActionItem403JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem404JSONResponse ErrorEnvelope
+
+func (response DeleteActionItem404JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteActionItem409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteActionItem409ResponseHeaders
+}
+
+func (response DeleteActionItem409JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteActionItem429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteActionItem429ResponseHeaders
+}
+
+func (response DeleteActionItem429JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem500JSONResponse ErrorEnvelope
+
+func (response DeleteActionItem500JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteActionItem503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteActionItem503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteActionItem503ResponseHeaders
+}
+
+func (response DeleteActionItem503JSONResponse) VisitDeleteActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItemRequestObject struct {
+	ID string `json:"id"`
+}
+
+type GetActionItemResponseObject interface {
+	VisitGetActionItemResponse(w http.ResponseWriter) error
+}
+
+type GetActionItem200JSONResponse ActionItem
+
+func (response GetActionItem200JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem400JSONResponse ErrorEnvelope
+
+func (response GetActionItem400JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type GetActionItem401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetActionItem401ResponseHeaders
+}
+
+func (response GetActionItem401JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type GetActionItem403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetActionItem403ResponseHeaders
+}
+
+func (response GetActionItem403JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem404JSONResponse ErrorEnvelope
+
+func (response GetActionItem404JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetActionItem409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetActionItem409ResponseHeaders
+}
+
+func (response GetActionItem409JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetActionItem429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetActionItem429ResponseHeaders
+}
+
+func (response GetActionItem429JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem500JSONResponse ErrorEnvelope
+
+func (response GetActionItem500JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetActionItem503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetActionItem503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetActionItem503ResponseHeaders
+}
+
+func (response GetActionItem503JSONResponse) VisitGetActionItemResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysisRequestObject struct {
+	ID string `json:"id"`
+}
+
+type GetImpactAnalysisResponseObject interface {
+	VisitGetImpactAnalysisResponse(w http.ResponseWriter) error
+}
+
+type GetImpactAnalysis200JSONResponse ImpactAnalysis
+
+func (response GetImpactAnalysis200JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis400JSONResponse ErrorEnvelope
+
+func (response GetImpactAnalysis400JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type GetImpactAnalysis401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetImpactAnalysis401ResponseHeaders
+}
+
+func (response GetImpactAnalysis401JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type GetImpactAnalysis403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetImpactAnalysis403ResponseHeaders
+}
+
+func (response GetImpactAnalysis403JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis404JSONResponse ErrorEnvelope
+
+func (response GetImpactAnalysis404JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetImpactAnalysis409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetImpactAnalysis409ResponseHeaders
+}
+
+func (response GetImpactAnalysis409JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetImpactAnalysis429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetImpactAnalysis429ResponseHeaders
+}
+
+func (response GetImpactAnalysis429JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis500JSONResponse ErrorEnvelope
+
+func (response GetImpactAnalysis500JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetImpactAnalysis503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type GetImpactAnalysis503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers GetImpactAnalysis503ResponseHeaders
+}
+
+func (response GetImpactAnalysis503JSONResponse) VisitGetImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysisRequestObject struct {
+	ID     string `json:"id"`
+	Params StartImpactAnalysisParams
+	Body   *StartImpactAnalysisJSONRequestBody
+}
+
+type StartImpactAnalysisResponseObject interface {
+	VisitStartImpactAnalysisResponse(w http.ResponseWriter) error
+}
+
+type StartImpactAnalysis200JSONResponse ImpactAnalysis
+
+func (response StartImpactAnalysis200JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis202JSONResponse ImpactAnalysis
+
+func (response StartImpactAnalysis202JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis400JSONResponse ErrorEnvelope
+
+func (response StartImpactAnalysis400JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type StartImpactAnalysis401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers StartImpactAnalysis401ResponseHeaders
+}
+
+func (response StartImpactAnalysis401JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type StartImpactAnalysis403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers StartImpactAnalysis403ResponseHeaders
+}
+
+func (response StartImpactAnalysis403JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis404JSONResponse ErrorEnvelope
+
+func (response StartImpactAnalysis404JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type StartImpactAnalysis409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers StartImpactAnalysis409ResponseHeaders
+}
+
+func (response StartImpactAnalysis409JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis415JSONResponse ErrorEnvelope
+
+func (response StartImpactAnalysis415JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(415)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis422JSONResponse ErrorEnvelope
+
+func (response StartImpactAnalysis422JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type StartImpactAnalysis429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers StartImpactAnalysis429ResponseHeaders
+}
+
+func (response StartImpactAnalysis429JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis500JSONResponse ErrorEnvelope
+
+func (response StartImpactAnalysis500JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartImpactAnalysis503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type StartImpactAnalysis503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers StartImpactAnalysis503ResponseHeaders
+}
+
+func (response StartImpactAnalysis503JSONResponse) VisitStartImpactAnalysisResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPathsRequestObject struct {
+	ID     string `json:"id"`
+	Params ListImpactAnalysisAccessPathsParams
+}
+
+type ListImpactAnalysisAccessPathsResponseObject interface {
+	VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error
+}
+
+type ListImpactAnalysisAccessPaths200JSONResponse AccessPathChangePage
+
+func (response ListImpactAnalysisAccessPaths200JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths400JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisAccessPaths400JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type ListImpactAnalysisAccessPaths401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisAccessPaths401ResponseHeaders
+}
+
+func (response ListImpactAnalysisAccessPaths401JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type ListImpactAnalysisAccessPaths403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisAccessPaths403ResponseHeaders
+}
+
+func (response ListImpactAnalysisAccessPaths403JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths404JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisAccessPaths404JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisAccessPaths409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisAccessPaths409ResponseHeaders
+}
+
+func (response ListImpactAnalysisAccessPaths409JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisAccessPaths429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisAccessPaths429ResponseHeaders
+}
+
+func (response ListImpactAnalysisAccessPaths429JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths500JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisAccessPaths500JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisAccessPaths503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisAccessPaths503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisAccessPaths503ResponseHeaders
+}
+
+func (response ListImpactAnalysisAccessPaths503JSONResponse) VisitListImpactAnalysisAccessPathsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServicesRequestObject struct {
+	ID     string `json:"id"`
+	Params ListImpactAnalysisServicesParams
+}
+
+type ListImpactAnalysisServicesResponseObject interface {
+	VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error
+}
+
+type ListImpactAnalysisServices200JSONResponse ServiceChangePage
+
+func (response ListImpactAnalysisServices200JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices400JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisServices400JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices401ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type ListImpactAnalysisServices401JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisServices401ResponseHeaders
+}
+
+func (response ListImpactAnalysisServices401JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices403ResponseHeaders struct {
+	WWWAuthenticate *string
+}
+
+type ListImpactAnalysisServices403JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisServices403ResponseHeaders
+}
+
+func (response ListImpactAnalysisServices403JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.WWWAuthenticate != nil {
+		w.Header().Set("WWW-Authenticate", fmt.Sprint(*response.Headers.WWWAuthenticate))
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices404JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisServices404JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisServices409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisServices409ResponseHeaders
+}
+
+func (response ListImpactAnalysisServices409JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices429ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisServices429JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisServices429ResponseHeaders
+}
+
+func (response ListImpactAnalysisServices429JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices500JSONResponse ErrorEnvelope
+
+func (response ListImpactAnalysisServices500JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListImpactAnalysisServices503ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ListImpactAnalysisServices503JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ListImpactAnalysisServices503ResponseHeaders
+}
+
+func (response ListImpactAnalysisServices503JSONResponse) VisitListImpactAnalysisServicesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
 }
 
 type ListDeploymentsRequestObject struct {
@@ -4659,15 +7259,25 @@ func (response CreateAwsDeployment403JSONResponse) VisitCreateAwsDeploymentRespo
 	return err
 }
 
-type CreateAwsDeployment409JSONResponse ErrorEnvelope
+type CreateAwsDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateAwsDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateAwsDeployment409ResponseHeaders
+}
 
 func (response CreateAwsDeployment409JSONResponse) VisitCreateAwsDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -4862,15 +7472,25 @@ func (response DeleteAwsDeployment404JSONResponse) VisitDeleteAwsDeploymentRespo
 	return err
 }
 
-type DeleteAwsDeployment409JSONResponse ErrorEnvelope
+type DeleteAwsDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteAwsDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteAwsDeployment409ResponseHeaders
+}
 
 func (response DeleteAwsDeployment409JSONResponse) VisitDeleteAwsDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -5228,6 +7848,30 @@ func (response UpdateAwsDeployment404JSONResponse) VisitUpdateAwsDeploymentRespo
 	return err
 }
 
+type UpdateAwsDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type UpdateAwsDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers UpdateAwsDeployment409ResponseHeaders
+}
+
+func (response UpdateAwsDeployment409JSONResponse) VisitUpdateAwsDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateAwsDeployment412JSONResponse ErrorEnvelope
 
 func (response UpdateAwsDeployment412JSONResponse) VisitUpdateAwsDeploymentResponse(w http.ResponseWriter) error {
@@ -5435,6 +8079,30 @@ func (response RotateAwsExternalID404JSONResponse) VisitRotateAwsExternalIDRespo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RotateAwsExternalID409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type RotateAwsExternalID409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers RotateAwsExternalID409ResponseHeaders
+}
+
+func (response RotateAwsExternalID409JSONResponse) VisitRotateAwsExternalIDResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5650,6 +8318,30 @@ func (response VerifyAwsDeployment404JSONResponse) VisitVerifyAwsDeploymentRespo
 	return err
 }
 
+type VerifyAwsDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type VerifyAwsDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers VerifyAwsDeployment409ResponseHeaders
+}
+
+func (response VerifyAwsDeployment409JSONResponse) VisitVerifyAwsDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type VerifyAwsDeployment412JSONResponse ErrorEnvelope
 
 func (response VerifyAwsDeployment412JSONResponse) VisitVerifyAwsDeploymentResponse(w http.ResponseWriter) error {
@@ -5847,15 +8539,25 @@ func (response CreateAzureDeployment403JSONResponse) VisitCreateAzureDeploymentR
 	return err
 }
 
-type CreateAzureDeployment409JSONResponse ErrorEnvelope
+type CreateAzureDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateAzureDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateAzureDeployment409ResponseHeaders
+}
 
 func (response CreateAzureDeployment409JSONResponse) VisitCreateAzureDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -6050,15 +8752,25 @@ func (response DeleteAzureDeployment404JSONResponse) VisitDeleteAzureDeploymentR
 	return err
 }
 
-type DeleteAzureDeployment409JSONResponse ErrorEnvelope
+type DeleteAzureDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteAzureDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteAzureDeployment409ResponseHeaders
+}
 
 func (response DeleteAzureDeployment409JSONResponse) VisitDeleteAzureDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -6412,6 +9124,30 @@ func (response UpdateAzureDeployment404JSONResponse) VisitUpdateAzureDeploymentR
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateAzureDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type UpdateAzureDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers UpdateAzureDeployment409ResponseHeaders
+}
+
+func (response UpdateAzureDeployment409JSONResponse) VisitUpdateAzureDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -6939,15 +9675,25 @@ func (response PutAzureLogSource404JSONResponse) VisitPutAzureLogSourceResponse(
 	return err
 }
 
-type PutAzureLogSource409JSONResponse ErrorEnvelope
+type PutAzureLogSource409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type PutAzureLogSource409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers PutAzureLogSource409ResponseHeaders
+}
 
 func (response PutAzureLogSource409JSONResponse) VisitPutAzureLogSourceResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -7150,6 +9896,30 @@ func (response VerifyAzureDeployment404JSONResponse) VisitVerifyAzureDeploymentR
 	return err
 }
 
+type VerifyAzureDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type VerifyAzureDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers VerifyAzureDeployment409ResponseHeaders
+}
+
+func (response VerifyAzureDeployment409JSONResponse) VisitVerifyAzureDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type VerifyAzureDeployment412JSONResponse ErrorEnvelope
 
 func (response VerifyAzureDeployment412JSONResponse) VisitVerifyAzureDeploymentResponse(w http.ResponseWriter) error {
@@ -7347,15 +10117,25 @@ func (response CreateGcpDeployment403JSONResponse) VisitCreateGcpDeploymentRespo
 	return err
 }
 
-type CreateGcpDeployment409JSONResponse ErrorEnvelope
+type CreateGcpDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateGcpDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateGcpDeployment409ResponseHeaders
+}
 
 func (response CreateGcpDeployment409JSONResponse) VisitCreateGcpDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -7550,15 +10330,25 @@ func (response DeleteGcpDeployment404JSONResponse) VisitDeleteGcpDeploymentRespo
 	return err
 }
 
-type DeleteGcpDeployment409JSONResponse ErrorEnvelope
+type DeleteGcpDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteGcpDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteGcpDeployment409ResponseHeaders
+}
 
 func (response DeleteGcpDeployment409JSONResponse) VisitDeleteGcpDeploymentResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -7916,6 +10706,30 @@ func (response UpdateGcpDeployment404JSONResponse) VisitUpdateGcpDeploymentRespo
 	return err
 }
 
+type UpdateGcpDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type UpdateGcpDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers UpdateGcpDeployment409ResponseHeaders
+}
+
+func (response UpdateGcpDeployment409JSONResponse) VisitUpdateGcpDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateGcpDeployment412JSONResponse ErrorEnvelope
 
 func (response UpdateGcpDeployment412JSONResponse) VisitUpdateGcpDeploymentResponse(w http.ResponseWriter) error {
@@ -8123,6 +10937,30 @@ func (response VerifyGcpDeployment404JSONResponse) VisitVerifyGcpDeploymentRespo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type VerifyGcpDeployment409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type VerifyGcpDeployment409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers VerifyGcpDeployment409ResponseHeaders
+}
+
+func (response VerifyGcpDeployment409JSONResponse) VisitVerifyGcpDeploymentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -8950,15 +11788,25 @@ func (response CreateIntegration404JSONResponse) VisitCreateIntegrationResponse(
 	return err
 }
 
-type CreateIntegration409JSONResponse ErrorEnvelope
+type CreateIntegration409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateIntegration409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateIntegration409ResponseHeaders
+}
 
 func (response CreateIntegration409JSONResponse) VisitCreateIntegrationResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -9303,6 +12151,30 @@ func (response DeleteIntegration404JSONResponse) VisitDeleteIntegrationResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteIntegration409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteIntegration409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteIntegration409ResponseHeaders
+}
+
+func (response DeleteIntegration409JSONResponse) VisitDeleteIntegrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -9655,6 +12527,30 @@ func (response UpdateIntegration404JSONResponse) VisitUpdateIntegrationResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateIntegration409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type UpdateIntegration409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers UpdateIntegration409ResponseHeaders
+}
+
+func (response UpdateIntegration409JSONResponse) VisitUpdateIntegrationResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -10147,15 +13043,25 @@ func (response CreateNotificationRecipient403JSONResponse) VisitCreateNotificati
 	return err
 }
 
-type CreateNotificationRecipient409JSONResponse ErrorEnvelope
+type CreateNotificationRecipient409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateNotificationRecipient409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateNotificationRecipient409ResponseHeaders
+}
 
 func (response CreateNotificationRecipient409JSONResponse) VisitCreateNotificationRecipientResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -10344,15 +13250,25 @@ func (response DeleteNotificationRecipient404JSONResponse) VisitDeleteNotificati
 	return err
 }
 
-type DeleteNotificationRecipient409JSONResponse ErrorEnvelope
+type DeleteNotificationRecipient409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type DeleteNotificationRecipient409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers DeleteNotificationRecipient409ResponseHeaders
+}
 
 func (response DeleteNotificationRecipient409JSONResponse) VisitDeleteNotificationRecipientResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -10710,15 +13626,25 @@ func (response ReplaceNotificationRecipient404JSONResponse) VisitReplaceNotifica
 	return err
 }
 
-type ReplaceNotificationRecipient409JSONResponse ErrorEnvelope
+type ReplaceNotificationRecipient409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ReplaceNotificationRecipient409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ReplaceNotificationRecipient409ResponseHeaders
+}
 
 func (response ReplaceNotificationRecipient409JSONResponse) VisitReplaceNotificationRecipientResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -11067,15 +13993,25 @@ func (response CreateNotificationRule403JSONResponse) VisitCreateNotificationRul
 	return err
 }
 
-type CreateNotificationRule409JSONResponse ErrorEnvelope
+type CreateNotificationRule409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type CreateNotificationRule409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers CreateNotificationRule409ResponseHeaders
+}
 
 func (response CreateNotificationRule409JSONResponse) VisitCreateNotificationRuleResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -11790,15 +14726,25 @@ func (response ReplaceNotificationRule404JSONResponse) VisitReplaceNotificationR
 	return err
 }
 
-type ReplaceNotificationRule409JSONResponse ErrorEnvelope
+type ReplaceNotificationRule409ResponseHeaders struct {
+	RetryAfter *int
+}
+
+type ReplaceNotificationRule409JSONResponse struct {
+	Body    ErrorEnvelope
+	Headers ReplaceNotificationRule409ResponseHeaders
+}
 
 func (response ReplaceNotificationRule409JSONResponse) VisitReplaceNotificationRuleResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.RetryAfter != nil {
+		w.Header().Set("Retry-After", fmt.Sprint(*response.Headers.RetryAfter))
+	}
 	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
@@ -12786,6 +15732,27 @@ func (response GetWhoami503JSONResponse) VisitGetWhoamiResponse(w http.ResponseW
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
+	// CreateActionItem Create an action item draft
+	// (POST /v1/action-items)
+	CreateActionItem(ctx context.Context, request CreateActionItemRequestObject) (CreateActionItemResponseObject, error)
+	// DeleteActionItem Discard an action item draft
+	// (DELETE /v1/action-items/{id})
+	DeleteActionItem(ctx context.Context, request DeleteActionItemRequestObject) (DeleteActionItemResponseObject, error)
+	// GetActionItem Return one action item and its active version
+	// (GET /v1/action-items/{id})
+	GetActionItem(ctx context.Context, request GetActionItemRequestObject) (GetActionItemResponseObject, error)
+	// GetImpactAnalysis Return the latest impact analysis of an action item's active version
+	// (GET /v1/action-items/{id}/impact-analysis)
+	GetImpactAnalysis(ctx context.Context, request GetImpactAnalysisRequestObject) (GetImpactAnalysisResponseObject, error)
+	// StartImpactAnalysis Start an impact analysis of an action item's active version
+	// (POST /v1/action-items/{id}/impact-analysis)
+	StartImpactAnalysis(ctx context.Context, request StartImpactAnalysisRequestObject) (StartImpactAnalysisResponseObject, error)
+	// ListImpactAnalysisAccessPaths List the access paths the latest impact analysis changes, one page at a time
+	// (GET /v1/action-items/{id}/impact-analysis/access-paths)
+	ListImpactAnalysisAccessPaths(ctx context.Context, request ListImpactAnalysisAccessPathsRequestObject) (ListImpactAnalysisAccessPathsResponseObject, error)
+	// ListImpactAnalysisServices List effective access per AWS service before and after the change, one page at a time
+	// (GET /v1/action-items/{id}/impact-analysis/services)
+	ListImpactAnalysisServices(ctx context.Context, request ListImpactAnalysisServicesRequestObject) (ListImpactAnalysisServicesResponseObject, error)
 	// ListDeployments List the deployments of the calling tenant, one page at a time
 	// (GET /v1/deployments)
 	ListDeployments(ctx context.Context, request ListDeploymentsRequestObject) (ListDeploymentsResponseObject, error)
@@ -12966,6 +15933,208 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
+}
+
+// CreateActionItem operation middleware
+func (sh *strictHandler) CreateActionItem(w http.ResponseWriter, r *http.Request, params CreateActionItemParams) {
+	var request CreateActionItemRequestObject
+
+	request.Params = params
+
+	var body CreateActionItemJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateActionItem(ctx, request.(CreateActionItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateActionItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateActionItemResponseObject); ok {
+		if err := validResponse.VisitCreateActionItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// DeleteActionItem operation middleware
+func (sh *strictHandler) DeleteActionItem(w http.ResponseWriter, r *http.Request, id string) {
+	var request DeleteActionItemRequestObject
+
+	request.ID = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteActionItem(ctx, request.(DeleteActionItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteActionItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(DeleteActionItemResponseObject); ok {
+		if err := validResponse.VisitDeleteActionItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetActionItem operation middleware
+func (sh *strictHandler) GetActionItem(w http.ResponseWriter, r *http.Request, id string) {
+	var request GetActionItemRequestObject
+
+	request.ID = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetActionItem(ctx, request.(GetActionItemRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetActionItem")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetActionItemResponseObject); ok {
+		if err := validResponse.VisitGetActionItemResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetImpactAnalysis operation middleware
+func (sh *strictHandler) GetImpactAnalysis(w http.ResponseWriter, r *http.Request, id string) {
+	var request GetImpactAnalysisRequestObject
+
+	request.ID = id
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetImpactAnalysis(ctx, request.(GetImpactAnalysisRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetImpactAnalysis")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetImpactAnalysisResponseObject); ok {
+		if err := validResponse.VisitGetImpactAnalysisResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartImpactAnalysis operation middleware
+func (sh *strictHandler) StartImpactAnalysis(w http.ResponseWriter, r *http.Request, id string, params StartImpactAnalysisParams) {
+	var request StartImpactAnalysisRequestObject
+
+	request.ID = id
+	request.Params = params
+
+	var body StartImpactAnalysisJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		if !errors.Is(err, io.EOF) {
+			sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+			return
+		}
+	} else {
+		request.Body = &body
+	}
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StartImpactAnalysis(ctx, request.(StartImpactAnalysisRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartImpactAnalysis")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartImpactAnalysisResponseObject); ok {
+		if err := validResponse.VisitStartImpactAnalysisResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListImpactAnalysisAccessPaths operation middleware
+func (sh *strictHandler) ListImpactAnalysisAccessPaths(w http.ResponseWriter, r *http.Request, id string, params ListImpactAnalysisAccessPathsParams) {
+	var request ListImpactAnalysisAccessPathsRequestObject
+
+	request.ID = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListImpactAnalysisAccessPaths(ctx, request.(ListImpactAnalysisAccessPathsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListImpactAnalysisAccessPaths")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListImpactAnalysisAccessPathsResponseObject); ok {
+		if err := validResponse.VisitListImpactAnalysisAccessPathsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListImpactAnalysisServices operation middleware
+func (sh *strictHandler) ListImpactAnalysisServices(w http.ResponseWriter, r *http.Request, id string, params ListImpactAnalysisServicesParams) {
+	var request ListImpactAnalysisServicesRequestObject
+
+	request.ID = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListImpactAnalysisServices(ctx, request.(ListImpactAnalysisServicesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListImpactAnalysisServices")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListImpactAnalysisServicesResponseObject); ok {
+		if err := validResponse.VisitListImpactAnalysisServicesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
 }
 
 // ListDeployments operation middleware

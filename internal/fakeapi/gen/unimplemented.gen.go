@@ -11,6 +11,34 @@ var ErrNotImplemented = errors.New("operation not implemented by the fake API")
 
 type UnimplementedStrictServer struct{}
 
+func (UnimplementedStrictServer) CreateActionItem(context.Context, CreateActionItemRequestObject) (CreateActionItemResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) DeleteActionItem(context.Context, DeleteActionItemRequestObject) (DeleteActionItemResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) GetActionItem(context.Context, GetActionItemRequestObject) (GetActionItemResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) GetImpactAnalysis(context.Context, GetImpactAnalysisRequestObject) (GetImpactAnalysisResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) StartImpactAnalysis(context.Context, StartImpactAnalysisRequestObject) (StartImpactAnalysisResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) ListImpactAnalysisAccessPaths(context.Context, ListImpactAnalysisAccessPathsRequestObject) (ListImpactAnalysisAccessPathsResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (UnimplementedStrictServer) ListImpactAnalysisServices(context.Context, ListImpactAnalysisServicesRequestObject) (ListImpactAnalysisServicesResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
 func (UnimplementedStrictServer) ListDeployments(context.Context, ListDeploymentsRequestObject) (ListDeploymentsResponseObject, error) {
 	return nil, ErrNotImplemented
 }

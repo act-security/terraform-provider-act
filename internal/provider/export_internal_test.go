@@ -8,7 +8,7 @@ import (
 
 func FastVerification(t testing.TB) {
 	t.Helper()
-	for _, policy := range []*verificationPolicy{&awsVerification, &azureVerification} {
+	for _, policy := range []*verificationPolicy{&awsVerification, &azureVerification, &gcpVerification} {
 		previous := *policy
 		policy.settle = 0
 		policy.base = time.Millisecond

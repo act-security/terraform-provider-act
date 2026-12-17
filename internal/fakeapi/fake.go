@@ -29,6 +29,7 @@ type Config struct {
 	ClientSecret              string
 	PublicAPIUnavailable      bool
 	NotificationRulesDisabled bool
+	GcpPreviewDisabled        bool
 	OmitTenantClaim           bool
 	Key                       Key
 	Script                    Script

@@ -157,6 +157,7 @@ func (p *actProvider) Resources(context.Context) []func() resource.Resource {
 		NewAwsOrganizationDeploymentResource,
 		NewAzureDeploymentResource,
 		NewAzureLogSourceResource,
+		NewGcpDeploymentResource,
 		NewNotificationRuleResource,
 		NewNotificationRecipientResource,
 	}
@@ -169,6 +170,7 @@ func (p *actProvider) DataSources(context.Context) []func() datasource.DataSourc
 		NewIntegrationTypesDataSource,
 		NewAwsOnboardingParametersDataSource,
 		NewAzureOnboardingParametersDataSource,
+		NewGcpOnboardingParametersDataSource,
 		NewDeploymentDataSource,
 		NewDeploymentsDataSource,
 		NewDeploymentCoverageDataSource,

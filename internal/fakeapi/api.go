@@ -69,30 +69,6 @@ func (s *apiServer) GetWhoami(ctx context.Context, _ gen.GetWhoamiRequestObject)
 	}, nil
 }
 
-func (s *apiServer) GetGcpOnboarding(context.Context, gen.GetGcpOnboardingRequestObject) (gen.GetGcpOnboardingResponseObject, error) {
-	return gen.GetGcpOnboarding403JSONResponse{Body: featureDisabled()}, nil
-}
-
-func (s *apiServer) GetGcpDeployment(context.Context, gen.GetGcpDeploymentRequestObject) (gen.GetGcpDeploymentResponseObject, error) {
-	return gen.GetGcpDeployment403JSONResponse{Body: featureDisabled()}, nil
-}
-
-func (s *apiServer) CreateGcpDeployment(context.Context, gen.CreateGcpDeploymentRequestObject) (gen.CreateGcpDeploymentResponseObject, error) {
-	return gen.CreateGcpDeployment403JSONResponse{Body: featureDisabled()}, nil
-}
-
-func (s *apiServer) UpdateGcpDeployment(context.Context, gen.UpdateGcpDeploymentRequestObject) (gen.UpdateGcpDeploymentResponseObject, error) {
-	return gen.UpdateGcpDeployment403JSONResponse{Body: featureDisabled()}, nil
-}
-
-func (s *apiServer) VerifyGcpDeployment(context.Context, gen.VerifyGcpDeploymentRequestObject) (gen.VerifyGcpDeploymentResponseObject, error) {
-	return gen.VerifyGcpDeployment403JSONResponse{Body: featureDisabled()}, nil
-}
-
-func (s *apiServer) DeleteGcpDeployment(context.Context, gen.DeleteGcpDeploymentRequestObject) (gen.DeleteGcpDeploymentResponseObject, error) {
-	return gen.DeleteGcpDeployment403JSONResponse{Body: featureDisabled()}, nil
-}
-
 func answerResponseError(w http.ResponseWriter, _ *http.Request, err error) {
 	if errors.Is(err, gen.ErrNotImplemented) {
 		writeJSON(w, http.StatusNotImplemented, envelope(gen.ErrorEnvelopeErrorCodeInternal, "The fake API does not implement this operation."))

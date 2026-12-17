@@ -58,7 +58,7 @@ func (s *apiServer) PutAzureLogSource(_ context.Context, req gen.PutAzureLogSour
 		return gen.PutAzureLogSource400JSONResponse(invalid("activityLogs", "no_stream")), nil
 	}
 	if deployment.item.Status != gen.DeploymentStatusActive {
-		return gen.PutAzureLogSource409JSONResponse(envelope(gen.ErrorEnvelopeErrorCodeConflict, "The deployment is "+string(deployment.item.Status))), nil
+		return gen.PutAzureLogSource409JSONResponse{Body: envelope(gen.ErrorEnvelopeErrorCodeConflict, "The deployment is "+string(deployment.item.Status))}, nil
 	}
 	if failure, ok := store.nextFailure(body.EventsSubscriptionID); ok {
 		return gen.PutAzureLogSource422JSONResponse(verificationFailed(eventHubsCheck, failure)), nil
