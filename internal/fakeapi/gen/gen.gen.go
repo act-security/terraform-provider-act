@@ -351,6 +351,7 @@ const (
 	InstallableIntegrationTypeJira        InstallableIntegrationType = "jira"
 	InstallableIntegrationTypeLinear      InstallableIntegrationType = "linear"
 	InstallableIntegrationTypeServicenow  InstallableIntegrationType = "servicenow"
+	InstallableIntegrationTypeShift       InstallableIntegrationType = "shift"
 	InstallableIntegrationTypeSlack       InstallableIntegrationType = "slack"
 	InstallableIntegrationTypeSplunk      InstallableIntegrationType = "splunk"
 	InstallableIntegrationTypeWiz         InstallableIntegrationType = "wiz"
@@ -366,6 +367,8 @@ func (e InstallableIntegrationType) Valid() bool {
 	case InstallableIntegrationTypeLinear:
 		return true
 	case InstallableIntegrationTypeServicenow:
+		return true
+	case InstallableIntegrationTypeShift:
 		return true
 	case InstallableIntegrationTypeSlack:
 		return true
@@ -451,6 +454,7 @@ const (
 	IntegrationTypeJira        IntegrationType = "jira"
 	IntegrationTypeLinear      IntegrationType = "linear"
 	IntegrationTypeServicenow  IntegrationType = "servicenow"
+	IntegrationTypeShift       IntegrationType = "shift"
 	IntegrationTypeSlack       IntegrationType = "slack"
 	IntegrationTypeSplunk      IntegrationType = "splunk"
 	IntegrationTypeWiz         IntegrationType = "wiz"
@@ -468,6 +472,8 @@ func (e IntegrationType) Valid() bool {
 	case IntegrationTypeLinear:
 		return true
 	case IntegrationTypeServicenow:
+		return true
+	case IntegrationTypeShift:
 		return true
 	case IntegrationTypeSlack:
 		return true

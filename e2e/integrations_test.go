@@ -45,6 +45,12 @@ var integrationsUnderTest = []integrationUnderTest{
 		first:        "e2e-first-linear-secret",
 		second:       "e2e-second-linear-secret",
 	},
+	{
+		resourceType: "act_shift_integration",
+		secretAttr:   "api_key",
+		first:        "e2e-first-shift-key",
+		second:       "e2e-second-shift-key",
+	},
 }
 
 type secretMode struct {
