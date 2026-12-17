@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/act-security/terraform-provider-act/compare/v0.3.5...v0.3.6) (2026-12-17)
+
+
+### Features
+
+* GCP deployments and onboarding parameters (preview) ([#34](https://github.com/act-security/terraform-provider-act/issues/34)) ([82be914](https://github.com/act-security/terraform-provider-act/commit/82be91405a441369ec1cb2dc8a2a805a12c48cdd))
+
 ## [0.3.5](https://github.com/act-security/terraform-provider-act/compare/v0.3.4...v0.3.5) (2026-12-15)
 
 
