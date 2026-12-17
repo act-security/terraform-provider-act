@@ -69,6 +69,27 @@ func (e AccessPathChangeType) Valid() bool {
 	}
 }
 
+// Defines values for AccessStatus.
+const (
+	AccessStatusNotObservable AccessStatus = "not_observable"
+	AccessStatusNotObserved   AccessStatus = "not_observed"
+	AccessStatusObserved      AccessStatus = "observed"
+)
+
+// Valid indicates whether the value is a known member of the AccessStatus enum.
+func (e AccessStatus) Valid() bool {
+	switch e {
+	case AccessStatusNotObservable:
+		return true
+	case AccessStatusNotObserved:
+		return true
+	case AccessStatusObserved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AccountChangeOperation.
 const (
 	AccountChangeOperationMove AccountChangeOperation = "move"
@@ -102,6 +123,7 @@ func (e AccountChangeType) Valid() bool {
 // Defines values for ActionChangeType.
 const (
 	ActionChangeTypeAdded   ActionChangeType = "added"
+	ActionChangeTypeChanged ActionChangeType = "changed"
 	ActionChangeTypeRemoved ActionChangeType = "removed"
 )
 
@@ -109,6 +131,8 @@ const (
 func (e ActionChangeType) Valid() bool {
 	switch e {
 	case ActionChangeTypeAdded:
+		return true
+	case ActionChangeTypeChanged:
 		return true
 	case ActionChangeTypeRemoved:
 		return true
@@ -596,8 +620,8 @@ func (e GcpPermissionGroupStatusKey) Valid() bool {
 
 // Defines values for ImpactAnalysisPartStatus.
 const (
-	ImpactAnalysisPartStatusDone           ImpactAnalysisPartStatus = "done"
 	ImpactAnalysisPartStatusFailed         ImpactAnalysisPartStatus = "failed"
+	ImpactAnalysisPartStatusFinished       ImpactAnalysisPartStatus = "finished"
 	ImpactAnalysisPartStatusNotSupported   ImpactAnalysisPartStatus = "not_supported"
 	ImpactAnalysisPartStatusResultsExpired ImpactAnalysisPartStatus = "results_expired"
 	ImpactAnalysisPartStatusRunning        ImpactAnalysisPartStatus = "running"
@@ -606,9 +630,9 @@ const (
 // Valid indicates whether the value is a known member of the ImpactAnalysisPartStatus enum.
 func (e ImpactAnalysisPartStatus) Valid() bool {
 	switch e {
-	case ImpactAnalysisPartStatusDone:
-		return true
 	case ImpactAnalysisPartStatusFailed:
+		return true
+	case ImpactAnalysisPartStatusFinished:
 		return true
 	case ImpactAnalysisPartStatusNotSupported:
 		return true
@@ -623,17 +647,17 @@ func (e ImpactAnalysisPartStatus) Valid() bool {
 
 // Defines values for ImpactAnalysisStatus.
 const (
-	ImpactAnalysisStatusDone    ImpactAnalysisStatus = "done"
-	ImpactAnalysisStatusFailed  ImpactAnalysisStatus = "failed"
-	ImpactAnalysisStatusRunning ImpactAnalysisStatus = "running"
+	ImpactAnalysisStatusFailed   ImpactAnalysisStatus = "failed"
+	ImpactAnalysisStatusFinished ImpactAnalysisStatus = "finished"
+	ImpactAnalysisStatusRunning  ImpactAnalysisStatus = "running"
 )
 
 // Valid indicates whether the value is a known member of the ImpactAnalysisStatus enum.
 func (e ImpactAnalysisStatus) Valid() bool {
 	switch e {
-	case ImpactAnalysisStatusDone:
-		return true
 	case ImpactAnalysisStatusFailed:
+		return true
+	case ImpactAnalysisStatusFinished:
 		return true
 	case ImpactAnalysisStatusRunning:
 		return true
@@ -1062,24 +1086,6 @@ func (e TokenScope) Valid() bool {
 	}
 }
 
-// Defines values for ListImpactAnalysisAccessPathsParamsObserved.
-const (
-	ListImpactAnalysisAccessPathsParamsObservedFalse ListImpactAnalysisAccessPathsParamsObserved = "false"
-	ListImpactAnalysisAccessPathsParamsObservedTrue  ListImpactAnalysisAccessPathsParamsObserved = "true"
-)
-
-// Valid indicates whether the value is a known member of the ListImpactAnalysisAccessPathsParamsObserved enum.
-func (e ListImpactAnalysisAccessPathsParamsObserved) Valid() bool {
-	switch e {
-	case ListImpactAnalysisAccessPathsParamsObservedFalse:
-		return true
-	case ListImpactAnalysisAccessPathsParamsObservedTrue:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for ListNotificationRulesParamsEnabled.
 const (
 	ListNotificationRulesParamsEnabledFalse ListNotificationRulesParamsEnabled = "false"
@@ -1104,23 +1110,38 @@ type AccessLevel string
 // AccessPathAction defines model for AccessPathAction.
 type AccessPathAction struct {
 	// Action An IAM action, such as `s3:PutObject`.
-	Action     string           `json:"action"`
+	Action string `json:"action"`
+
+	// ChangeType How the change affects one action of an access path.
+	//
+	// - `removed`: the action is no longer allowed.
+	// - `changed`: the action stays allowed, under different conditions.
+	// - `added`: the action becomes allowed.
 	ChangeType ActionChangeType `json:"changeType"`
 }
 
 // AccessPathChange defines model for AccessPathChange.
 type AccessPathChange struct {
-	AccessLevels []AccessLevel      `json:"accessLevels"`
+	AccessLevels []AccessLevel `json:"accessLevels"`
+
+	// AccessStatus What the events your cloud records say about the use of an access path, over the observation window of the cloud data the impact analysis ran on.
+	//
+	// - `observed`: the events show the access path in use.
+	// - `not_observed`: Act read the events of the window and saw no use.
+	// - `not_observable`: Act cannot tell: your cloud does not record the events that would show this use, or the window has too few days of them. Treat the access path as possibly in use.
+	AccessStatus AccessStatus       `json:"accessStatus"`
 	Actions      []AccessPathAction `json:"actions"`
 
-	// ChangeType How the change affects an access path: `removed` takes it away, `changed` keeps it with different actions, `added` grants it where none existed, and `mixed` removes some of its actions and adds others.
+	// ChangeType How the change affects an access path.
+	//
+	// - `removed`: every action the change affects on this path is no longer allowed. Other actions on the path may stay.
+	// - `changed`: every action the change affects on this path stays allowed, under different conditions.
+	// - `added`: every action the change affects on this path becomes allowed. The path may have existed before.
+	// - `mixed`: the change affects the access path's actions in more than one of these ways.
 	ChangeType     AccessPathChangeType `json:"changeType"`
 	LastObservedAt *time.Time           `json:"lastObservedAt"`
-
-	// Observed Whether this access path was used recently.
-	Observed bool       `json:"observed"`
-	Source   ServiceRef `json:"source"`
-	Target   ServiceRef `json:"target"`
+	Source         ServiceRef           `json:"source"`
+	Target         ServiceRef           `json:"target"`
 }
 
 // AccessPathChangePage defines model for AccessPathChangePage.
@@ -1131,7 +1152,12 @@ type AccessPathChangePage struct {
 	Results       []AccessPathChange `json:"results"`
 }
 
-// AccessPathChangeType How the change affects an access path: `removed` takes it away, `changed` keeps it with different actions, `added` grants it where none existed, and `mixed` removes some of its actions and adds others.
+// AccessPathChangeType How the change affects an access path.
+//
+// - `removed`: every action the change affects on this path is no longer allowed. Other actions on the path may stay.
+// - `changed`: every action the change affects on this path stays allowed, under different conditions.
+// - `added`: every action the change affects on this path becomes allowed. The path may have existed before.
+// - `mixed`: the change affects the access path's actions in more than one of these ways.
 type AccessPathChangeType string
 
 // AccessPathCounts Changed access paths by how the change affects them.
@@ -1141,10 +1167,20 @@ type AccessPathCounts struct {
 	Mixed   int `json:"mixed"`
 	Removed int `json:"removed"`
 
-	// RemovedAndObserved Removed access paths that were used recently: the access the change would break.
+	// RemovedAndNotObservable `removed` access paths whose use Act cannot tell from the events your cloud records. The change may block them too. A `mixed` path can lose such an action too.
+	RemovedAndNotObservable int `json:"removedAndNotObservable"`
+
+	// RemovedAndObserved `removed` access paths the events your cloud records show in use: access the change would block. A `mixed` path can also lose an action in use, so read `?changeType=mixed` too.
 	RemovedAndObserved int `json:"removedAndObserved"`
 	Total              int `json:"total"`
 }
+
+// AccessStatus What the events your cloud records say about the use of an access path, over the observation window of the cloud data the impact analysis ran on.
+//
+// - `observed`: the events show the access path in use.
+// - `not_observed`: Act read the events of the window and saw no use.
+// - `not_observable`: Act cannot tell: your cloud does not record the events that would show this use, or the window has too few days of them. Treat the access path as possibly in use.
+type AccessStatus string
 
 // AccountChangeOperation defines model for AccountChangeOperation.
 type AccountChangeOperation string
@@ -1152,7 +1188,7 @@ type AccountChangeOperation string
 // AccountChangeType defines model for AccountChangeType.
 type AccountChangeType string
 
-// AccountMove Moves one AWS account into another organizational unit of its organization.
+// AccountMove Moves one AWS account into another organizational unit, in its own organization or another one that Act scans.
 type AccountMove struct {
 	// AccountID The 12-digit ID of the AWS account to move.
 	AccountID string                 `json:"accountId"`
@@ -1175,7 +1211,11 @@ type ActUserList struct {
 	Items []ActUser `json:"items"`
 }
 
-// ActionChangeType defines model for ActionChangeType.
+// ActionChangeType How the change affects one action of an access path.
+//
+// - `removed`: the action is no longer allowed.
+// - `changed`: the action stays allowed, under different conditions.
+// - `added`: the action becomes allowed.
 type ActionChangeType string
 
 // ActionItem defines model for ActionItem.
@@ -1183,6 +1223,9 @@ type ActionItem struct {
 	Changes []AccountMove `json:"changes"`
 
 	// Checks The parts of an impact analysis this change can get.
+	//
+	// - `supported`: the change can get this part.
+	// - `not_supported`: the change cannot get this part, and an impact analysis reads `not_supported` for it.
 	Checks      ActionItemChecks `json:"checks"`
 	CreatedAt   time.Time        `json:"createdAt"`
 	CreatedBy   Creator          `json:"createdBy"`
@@ -1198,18 +1241,21 @@ type ActionItem struct {
 }
 
 // ActionItemChecks The parts of an impact analysis this change can get.
+//
+// - `supported`: the change can get this part.
+// - `not_supported`: the change cannot get this part, and an impact analysis reads `not_supported` for it.
 type ActionItemChecks struct {
 	// Configured What the change does to access paths.
 	Configured ActionItemChecksConfigured `json:"configured"`
 
-	// Observed How the change judges real requests over a window.
+	// Observed How the change judges the events your cloud records over a window.
 	Observed ActionItemChecksObserved `json:"observed"`
 }
 
 // ActionItemChecksConfigured What the change does to access paths.
 type ActionItemChecksConfigured string
 
-// ActionItemChecksObserved How the change judges real requests over a window.
+// ActionItemChecksObserved How the change judges the events your cloud records over a window.
 type ActionItemChecksObserved string
 
 // ActionItemCreate An action item draft to create.
@@ -1663,7 +1709,7 @@ type ConfiguredCoverage struct {
 
 // ConfiguredImpact What the change does to access paths, computed on the latest cloud data.
 type ConfiguredImpact struct {
-	// AccessPaths Present when `status` is `done`.
+	// AccessPaths Present when `status` is `finished`.
 	AccessPaths *AccessPathCounts `json:"accessPaths"`
 	CompletedAt *time.Time        `json:"completedAt"`
 
@@ -1673,7 +1719,13 @@ type ConfiguredImpact struct {
 	// Failure Why the part failed, when `status` is `failed`.
 	Failure *ImpactAnalysisFailure `json:"failure"`
 
-	// Status `results_expired` means the results are no longer kept; start a new impact analysis to get fresh ones. `not_supported` means the change cannot get this part.
+	// Status Where one part of the impact analysis stands.
+	//
+	// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+	// - `finished`: the results are ready. Final: read the counts and the lists.
+	// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+	// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+	// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
 	Status ImpactAnalysisPartStatus `json:"status"`
 }
 
@@ -1797,7 +1849,7 @@ type Federation struct {
 
 // GcpDeployment defines model for GcpDeployment.
 type GcpDeployment struct {
-	// ActPrincipal Principal the service account trusts; null for a deployment created before its binding was recorded
+	// ActPrincipal Principal the service account trusts; null for a deployment created before its binding was recorded, or one on its own workload identity pool
 	ActPrincipal       *string                 `json:"actPrincipal"`
 	ConsoleURL         *string                 `json:"consoleUrl"`
 	CreatedAt          time.Time               `json:"createdAt"`
@@ -1838,7 +1890,7 @@ type GcpDeploymentCreate struct {
 	DeploymentID       string               `json:"deploymentId"`
 	DeploymentMethod   *GcpDeploymentMethod `json:"deploymentMethod,omitempty"`
 
-	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
 	Groups                  *GcpPermissionGroupsInput `json:"groups,omitempty"`
 	Name                    *string                   `json:"name,omitempty"`
 	OrganizationID          *string                   `json:"organizationId,omitempty"`
@@ -1857,7 +1909,7 @@ type GcpDeploymentPatch struct {
 	DeletionProtection *bool                `json:"deletionProtection,omitempty"`
 	DeploymentMethod   *GcpDeploymentMethod `json:"deploymentMethod,omitempty"`
 
-	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice
+	// Groups Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
 	Groups *GcpPermissionGroupsInput `json:"groups,omitempty"`
 	Name   *string                   `json:"name,omitempty"`
 
@@ -1916,7 +1968,7 @@ type GcpPermissionGroupStatus struct {
 // GcpPermissionGroupStatusKey defines model for GcpPermissionGroupStatus.Key.
 type GcpPermissionGroupStatusKey string
 
-// GcpPermissionGroupsInput Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice
+// GcpPermissionGroupsInput Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen
 type GcpPermissionGroupsInput struct {
 	AccessMap *struct {
 		On bool `json:"on"`
@@ -1948,7 +2000,11 @@ type ImpactAnalysis struct {
 	Observed  *ObservedImpact `json:"observed"`
 	StartedAt time.Time       `json:"startedAt"`
 
-	// Status `running` while any part runs. Otherwise `failed` when a part failed, else `done`: a part whose results expired or that reads `not_supported` counts as finished.
+	// Status Where the impact analysis stands as a whole.
+	//
+	// - `running`: a part is still running. Not final: keep polling, and read `configured.status` to know when the access paths are ready.
+	// - `finished`: every part finished. A part whose results expired or that reads `not_supported` counts as finished. Final: read each part.
+	// - `failed`: a part failed. Final: read that part's `failure.code`, then start again with a new `Idempotency-Key` and a request that asks for that part.
 	Status ImpactAnalysisStatus `json:"status"`
 
 	// VersionID The version of the action item this impact analysis checked.
@@ -1957,12 +2013,21 @@ type ImpactAnalysis struct {
 
 // ImpactAnalysisFailure defines model for ImpactAnalysisFailure.
 type ImpactAnalysisFailure struct {
-	// Code A stable code for why the part failed.
+	// Code A stable code for why the part failed. Treat a code not listed here like `run_failed`; either way, start again with a new `Idempotency-Key` and a request that asks for this part.
+	//
+	// - `run_failed`: the run did not finish.
+	// - `change_invalid`: the run refused the change, for example because the account left the organization after the draft was created. Check the change first.
 	Code    string `json:"code"`
 	Message string `json:"message"`
 }
 
-// ImpactAnalysisPartStatus `results_expired` means the results are no longer kept; start a new impact analysis to get fresh ones. `not_supported` means the change cannot get this part.
+// ImpactAnalysisPartStatus Where one part of the impact analysis stands.
+//
+// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+// - `finished`: the results are ready. Final: read the counts and the lists.
+// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
 type ImpactAnalysisPartStatus string
 
 // ImpactAnalysisStart The window for the observed part. Times are read to the millisecond, and the window is rounded out to whole UTC hours. Leave the body out to get the configured part only.
@@ -1974,7 +2039,11 @@ type ImpactAnalysisStart struct {
 	Start time.Time `json:"start"`
 }
 
-// ImpactAnalysisStatus `running` while any part runs. Otherwise `failed` when a part failed, else `done`: a part whose results expired or that reads `not_supported` counts as finished.
+// ImpactAnalysisStatus Where the impact analysis stands as a whole.
+//
+// - `running`: a part is still running. Not final: keep polling, and read `configured.status` to know when the access paths are ready.
+// - `finished`: every part finished. A part whose results expired or that reads `not_supported` counts as finished. Final: read each part.
+// - `failed`: a part failed. Final: read that part's `failure.code`, then start again with a new `Idempotency-Key` and a request that asks for that part.
 type ImpactAnalysisStatus string
 
 // InstallableIntegrationType defines model for InstallableIntegrationType.
@@ -2412,11 +2481,11 @@ type NotificationSlackAction struct {
 type ObservedEventCounts struct {
 	Total int `json:"total"`
 
-	// WouldDeny Requests the change would deny.
-	WouldDeny int `json:"wouldDeny"`
+	// WouldBlock Events the change would block.
+	WouldBlock int `json:"wouldBlock"`
 }
 
-// ObservedImpact How the change judges real requests between `start` and `end`.
+// ObservedImpact How the change judges the events your cloud records between `start` and `end`.
 type ObservedImpact struct {
 	CompletedAt *time.Time           `json:"completedAt"`
 	End         time.Time            `json:"end"`
@@ -2426,7 +2495,13 @@ type ObservedImpact struct {
 	Failure *ImpactAnalysisFailure `json:"failure"`
 	Start   time.Time              `json:"start"`
 
-	// Status `results_expired` means the results are no longer kept; start a new impact analysis to get fresh ones. `not_supported` means the change cannot get this part.
+	// Status Where one part of the impact analysis stands.
+	//
+	// - `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.
+	// - `finished`: the results are ready. Final: read the counts and the lists.
+	// - `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.
+	// - `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.
+	// - `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do.
 	Status ImpactAnalysisPartStatus `json:"status"`
 }
 
@@ -2446,18 +2521,24 @@ type PrincipalKind string
 
 // ServiceChange defines model for ServiceChange.
 type ServiceChange struct {
-	// ChangeState How the change affects access: `narrowed` keeps fewer actions, `broadened` allows more, and `mixed` narrows some and broadens others. `not_applicable` means the service has no actions there.
-	ChangeState         ServiceChangeState   `json:"changeState"`
-	DisplayName         string               `json:"displayName"`
-	Levels              []ServiceLevelChange `json:"levels"`
-	ObservedAccessPaths int                  `json:"observedAccessPaths"`
+	// ChangeState How the change affects a service's effective access.
+	//
+	// - `unchanged`: the access stays as it is.
+	// - `removed`: the access goes away.
+	// - `added`: the access appears where there was none.
+	// - `narrowed`: fewer actions are allowed.
+	// - `broadened`: more actions are allowed.
+	// - `mixed`: some actions are taken away and others allowed.
+	// - `not_applicable`: the service has no actions at that account, organizational unit or root.
+	ChangeState ServiceChangeState   `json:"changeState"`
+	DisplayName string               `json:"displayName"`
+	Levels      []ServiceLevelChange `json:"levels"`
 
 	// Service The AWS service key, such as `s3`.
 	Service string `json:"service"`
 
 	// TargetArn The account, organizational unit or root whose effective access this row shows.
-	TargetArn        string `json:"targetArn"`
-	TotalAccessPaths int    `json:"totalAccessPaths"`
+	TargetArn string `json:"targetArn"`
 }
 
 // ServiceChangePage defines model for ServiceChangePage.
@@ -2468,25 +2549,43 @@ type ServiceChangePage struct {
 	Results       []ServiceChange    `json:"results"`
 }
 
-// ServiceChangeState How the change affects access: `narrowed` keeps fewer actions, `broadened` allows more, and `mixed` narrows some and broadens others. `not_applicable` means the service has no actions there.
+// ServiceChangeState How the change affects a service's effective access.
+//
+// - `unchanged`: the access stays as it is.
+// - `removed`: the access goes away.
+// - `added`: the access appears where there was none.
+// - `narrowed`: fewer actions are allowed.
+// - `broadened`: more actions are allowed.
+// - `mixed`: some actions are taken away and others allowed.
+// - `not_applicable`: the service has no actions at that account, organizational unit or root.
 type ServiceChangeState string
 
 // ServiceLevelChange defines model for ServiceLevelChange.
 type ServiceLevelChange struct {
-	// ChangeState How the change affects access: `narrowed` keeps fewer actions, `broadened` allows more, and `mixed` narrows some and broadens others. `not_applicable` means the service has no actions there.
-	ChangeState         ServiceChangeState `json:"changeState"`
-	Level               AccessLevel        `json:"level"`
-	ObservedAccessPaths int                `json:"observedAccessPaths"`
-	TotalAccessPaths    int                `json:"totalAccessPaths"`
+	// ChangeState How the change affects a service's effective access.
+	//
+	// - `unchanged`: the access stays as it is.
+	// - `removed`: the access goes away.
+	// - `added`: the access appears where there was none.
+	// - `narrowed`: fewer actions are allowed.
+	// - `broadened`: more actions are allowed.
+	// - `mixed`: some actions are taken away and others allowed.
+	// - `not_applicable`: the service has no actions at that account, organizational unit or root.
+	ChangeState ServiceChangeState `json:"changeState"`
+	Level       AccessLevel        `json:"level"`
 }
 
 // ServiceRef defines model for ServiceRef.
 type ServiceRef struct {
 	AccountID   *string `json:"accountId"`
 	AccountName *string `json:"accountName"`
-	ID          string  `json:"id"`
-	Name        *string `json:"name"`
-	Type        *string `json:"type"`
+
+	// ID The service in Act, by its ARN for AWS services.
+	ID   string  `json:"id"`
+	Name *string `json:"name"`
+
+	// Type The service's resource type in Act, such as `aws_iam_role` or `aws_s3_bucket`.
+	Type *string `json:"type"`
 }
 
 // SlackChannel defines model for SlackChannel.
@@ -2538,14 +2637,11 @@ type StartImpactAnalysisParams struct {
 
 // ListImpactAnalysisAccessPathsParams defines parameters for ListImpactAnalysisAccessPaths.
 type ListImpactAnalysisAccessPathsParams struct {
-	ChangeType *AccessPathChangeType                        `form:"changeType,omitempty" json:"changeType,omitempty"`
-	Observed   *ListImpactAnalysisAccessPathsParamsObserved `form:"observed,omitempty" json:"observed,omitempty"`
-	PageSize   *int                                         `form:"pageSize,omitempty" json:"pageSize,omitempty"`
-	PageToken  *string                                      `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	ChangeType   *AccessPathChangeType `form:"changeType,omitempty" json:"changeType,omitempty"`
+	AccessStatus *AccessStatus         `form:"accessStatus,omitempty" json:"accessStatus,omitempty"`
+	PageSize     *int                  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken    *string               `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
-
-// ListImpactAnalysisAccessPathsParamsObserved defines parameters for ListImpactAnalysisAccessPaths.
-type ListImpactAnalysisAccessPathsParamsObserved string
 
 // ListImpactAnalysisServicesParams defines parameters for ListImpactAnalysisServices.
 type ListImpactAnalysisServicesParams struct {
@@ -2868,18 +2964,38 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
-	// CreateActionItemWithBody Create an action item draft that moves one AWS account into another organizational unit
+	// CreateActionItemWithBody Create an action item draft
 	//
-	// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	//
+	// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+	// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/action-items (the `CreateActionItem` operationId).
 	CreateActionItemWithBody(ctx context.Context, params *CreateActionItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateActionItem Create an action item draft that moves one AWS account into another organizational unit
+	// CreateActionItem Create an action item draft
 	//
-	// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	//
+	// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+	// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2888,26 +3004,59 @@ type ClientInterface interface {
 
 	// DeleteActionItem Discard an action item draft
 	//
-	// Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.
+	// Discard drafts you no longer need. Answers 204 with no body.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: draft_changed`: the draft was edited while the request ran. Read it and retry.
 	//
 	// Corresponds with DELETE /v1/action-items/{id} (the `DeleteActionItem` operationId).
 	DeleteActionItem(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetActionItem Return one action item and its active version
 	//
+	// The impact analysis of the active version is read with `GET /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	//
 	// Corresponds with GET /v1/action-items/{id} (the `GetActionItem` operationId).
 	GetActionItem(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetImpactAnalysis Return the latest impact analysis of an action item's active version
 	//
-	// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.
+	// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Poll no more often than every 30 seconds. When `configured.status` is `finished`, the summary has counts by change type: page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
 	//
 	// Corresponds with GET /v1/action-items/{id}/impact-analysis (the `GetImpactAnalysis` operationId).
 	GetImpactAnalysis(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StartImpactAnalysisWithBody Start an impact analysis of an action item's active version
 	//
-	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+	//
+	// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+	// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+	// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+	// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2916,7 +3065,21 @@ type ClientInterface interface {
 
 	// StartImpactAnalysis Start an impact analysis of an action item's active version
 	//
-	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+	//
+	// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+	// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+	// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+	// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2925,14 +3088,34 @@ type ClientInterface interface {
 
 	// ListImpactAnalysisAccessPaths List the access paths the latest impact analysis changes, one page at a time
 	//
-	// Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	// Filter by `changeType` and by `accessStatus`. `?changeType=removed&accessStatus=observed` lists the access the change would block, and `?changeType=removed&accessStatus=not_observable` the access it may block where Act cannot tell. `removed` covers paths where every changed action is removed: a `mixed` path can lose an action in use too, so read `?changeType=mixed` as well. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+	// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+	// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 	//
 	// Corresponds with GET /v1/action-items/{id}/impact-analysis/access-paths (the `ListImpactAnalysisAccessPaths` operationId).
 	ListImpactAnalysisAccessPaths(ctx context.Context, id string, params *ListImpactAnalysisAccessPathsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListImpactAnalysisServices List effective access per AWS service before and after the change, one page at a time
 	//
-	// Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	// Each row is one service at one account, organizational unit or root the change applies to, and says how the change moves its effective access, per access level. Which access is in use is on `/access-paths`, by `accessStatus`. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+	// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+	// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 	//
 	// Corresponds with GET /v1/action-items/{id}/impact-analysis/services (the `ListImpactAnalysisServices` operationId).
 	ListImpactAnalysisServices(ctx context.Context, id string, params *ListImpactAnalysisServicesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3339,9 +3522,19 @@ type ClientInterface interface {
 	GetWhoami(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
-// CreateActionItemWithBody Create an action item draft that moves one AWS account into another organizational unit
+// CreateActionItemWithBody Create an action item draft
 //
-// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+//
+// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3358,9 +3551,19 @@ func (c *Client) CreateActionItemWithBody(ctx context.Context, params *CreateAct
 	return c.Client.Do(req)
 }
 
-// CreateActionItem Create an action item draft that moves one AWS account into another organizational unit
+// CreateActionItem Create an action item draft
 //
-// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+//
+// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3379,7 +3582,13 @@ func (c *Client) CreateActionItem(ctx context.Context, params *CreateActionItemP
 
 // DeleteActionItem Discard an action item draft
 //
-// Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.
+// Discard drafts you no longer need. Answers 204 with no body.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: draft_changed`: the draft was edited while the request ran. Read it and retry.
 //
 // Corresponds with DELETE /v1/action-items/{id} (the `DeleteActionItem` operationId).
 func (c *Client) DeleteActionItem(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3396,6 +3605,13 @@ func (c *Client) DeleteActionItem(ctx context.Context, id string, reqEditors ...
 
 // GetActionItem Return one action item and its active version
 //
+// The impact analysis of the active version is read with `GET /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+//
 // Corresponds with GET /v1/action-items/{id} (the `GetActionItem` operationId).
 func (c *Client) GetActionItem(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetActionItemRequest(c.Server, id)
@@ -3411,7 +3627,13 @@ func (c *Client) GetActionItem(ctx context.Context, id string, reqEditors ...Req
 
 // GetImpactAnalysis Return the latest impact analysis of an action item's active version
 //
-// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.
+// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Poll no more often than every 30 seconds. When `configured.status` is `finished`, the summary has counts by change type: page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
 //
 // Corresponds with GET /v1/action-items/{id}/impact-analysis (the `GetImpactAnalysis` operationId).
 func (c *Client) GetImpactAnalysis(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3428,7 +3650,21 @@ func (c *Client) GetImpactAnalysis(ctx context.Context, id string, reqEditors ..
 
 // StartImpactAnalysisWithBody Start an impact analysis of an action item's active version
 //
-// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+//
+// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3447,7 +3683,21 @@ func (c *Client) StartImpactAnalysisWithBody(ctx context.Context, id string, par
 
 // StartImpactAnalysis Start an impact analysis of an action item's active version
 //
-// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+//
+// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3466,7 +3716,17 @@ func (c *Client) StartImpactAnalysis(ctx context.Context, id string, params *Sta
 
 // ListImpactAnalysisAccessPaths List the access paths the latest impact analysis changes, one page at a time
 //
-// Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+// Filter by `changeType` and by `accessStatus`. `?changeType=removed&accessStatus=observed` lists the access the change would block, and `?changeType=removed&accessStatus=not_observable` the access it may block where Act cannot tell. `removed` covers paths where every changed action is removed: a `mixed` path can lose an action in use too, so read `?changeType=mixed` as well. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 //
 // Corresponds with GET /v1/action-items/{id}/impact-analysis/access-paths (the `ListImpactAnalysisAccessPaths` operationId).
 func (c *Client) ListImpactAnalysisAccessPaths(ctx context.Context, id string, params *ListImpactAnalysisAccessPathsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3483,7 +3743,17 @@ func (c *Client) ListImpactAnalysisAccessPaths(ctx context.Context, id string, p
 
 // ListImpactAnalysisServices List effective access per AWS service before and after the change, one page at a time
 //
-// Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+// Each row is one service at one account, organizational unit or root the change applies to, and says how the change moves its effective access, per access level. Which access is in use is on `/access-paths`, by `accessStatus`. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 //
 // Corresponds with GET /v1/action-items/{id}/impact-analysis/services (the `ListImpactAnalysisServices` operationId).
 func (c *Client) ListImpactAnalysisServices(ctx context.Context, id string, params *ListImpactAnalysisServicesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4771,9 +5041,9 @@ func NewListImpactAnalysisAccessPathsRequest(server string, id string, params *L
 
 		}
 
-		if params.Observed != nil {
+		if params.AccessStatus != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "observed", *params.Observed, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "accessStatus", *params.AccessStatus, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -7474,18 +7744,38 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
-	// CreateActionItemWithBodyWithResponse Create an action item draft that moves one AWS account into another organizational unit
+	// CreateActionItemWithBodyWithResponse Create an action item draft
 	//
-	// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	//
+	// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+	// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/action-items (the `CreateActionItem` operationId).
 	CreateActionItemWithBodyWithResponse(ctx context.Context, params *CreateActionItemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateActionItemResponse, error)
 
-	// CreateActionItemWithResponse Create an action item draft that moves one AWS account into another organizational unit
+	// CreateActionItemWithResponse Create an action item draft
 	//
-	// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+	//
+	// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+	// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7494,7 +7784,13 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteActionItemWithResponse Discard an action item draft
 	//
-	// Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.
+	// Discard drafts you no longer need. Answers 204 with no body.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: draft_changed`: the draft was edited while the request ran. Read it and retry.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7503,6 +7799,13 @@ type ClientWithResponsesInterface interface {
 
 	// GetActionItemWithResponse Return one action item and its active version
 	//
+	// The impact analysis of the active version is read with `GET /v1/action-items/{id}/impact-analysis`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/action-items/{id} (the `GetActionItem` operationId).
@@ -7510,7 +7813,13 @@ type ClientWithResponsesInterface interface {
 
 	// GetImpactAnalysisWithResponse Return the latest impact analysis of an action item's active version
 	//
-	// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.
+	// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Poll no more often than every 30 seconds. When `configured.status` is `finished`, the summary has counts by change type: page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7519,7 +7828,21 @@ type ClientWithResponsesInterface interface {
 
 	// StartImpactAnalysisWithBodyWithResponse Start an impact analysis of an action item's active version
 	//
-	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+	//
+	// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+	// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+	// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+	// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7528,7 +7851,21 @@ type ClientWithResponsesInterface interface {
 
 	// StartImpactAnalysisWithResponse Start an impact analysis of an action item's active version
 	//
-	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+	// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+	//
+	// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+	//
+	// **Errors**
+	//
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+	// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+	// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+	// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+	// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+	// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+	// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7537,7 +7874,17 @@ type ClientWithResponsesInterface interface {
 
 	// ListImpactAnalysisAccessPathsWithResponse List the access paths the latest impact analysis changes, one page at a time
 	//
-	// Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	// Filter by `changeType` and by `accessStatus`. `?changeType=removed&accessStatus=observed` lists the access the change would block, and `?changeType=removed&accessStatus=not_observable` the access it may block where Act cannot tell. `removed` covers paths where every changed action is removed: a `mixed` path can lose an action in use too, so read `?changeType=mixed` as well. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+	// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+	// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7546,7 +7893,17 @@ type ClientWithResponsesInterface interface {
 
 	// ListImpactAnalysisServicesWithResponse List effective access per AWS service before and after the change, one page at a time
 	//
-	// Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	// Each row is one service at one account, organizational unit or root the change applies to, and says how the change moves its effective access, per access level. Which access is in use is on `/access-paths`, by `accessStatus`. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+	//
+	// **Errors**
+	//
+	// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+	// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+	// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+	// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+	// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+	// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+	// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -8031,6 +8388,11 @@ type CreateActionItemResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateActionItemResponse409Headers the declared response headers of an HTTP 409 response for CreateActionItem
+type CreateActionItemResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateActionItemResponse429Headers the declared response headers of an HTTP 429 response for CreateActionItem
 type CreateActionItemResponse429Headers struct {
 	RetryAfter *int
@@ -8068,6 +8430,8 @@ type CreateActionItemResponse struct {
 	Headers401 *CreateActionItemResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateActionItemResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateActionItemResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateActionItemResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8163,6 +8527,11 @@ type DeleteActionItemResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteActionItemResponse409Headers the declared response headers of an HTTP 409 response for DeleteActionItem
+type DeleteActionItemResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteActionItemResponse429Headers the declared response headers of an HTTP 429 response for DeleteActionItem
 type DeleteActionItemResponse429Headers struct {
 	RetryAfter *int
@@ -8196,6 +8565,8 @@ type DeleteActionItemResponse struct {
 	Headers401 *DeleteActionItemResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteActionItemResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteActionItemResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteActionItemResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8281,6 +8652,11 @@ type GetActionItemResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// GetActionItemResponse409Headers the declared response headers of an HTTP 409 response for GetActionItem
+type GetActionItemResponse409Headers struct {
+	RetryAfter *int
+}
+
 // GetActionItemResponse429Headers the declared response headers of an HTTP 429 response for GetActionItem
 type GetActionItemResponse429Headers struct {
 	RetryAfter *int
@@ -8304,6 +8680,8 @@ type GetActionItemResponse struct {
 	JSON403 *ErrorEnvelope
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorEnvelope
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorEnvelope
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ErrorEnvelope
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -8314,6 +8692,8 @@ type GetActionItemResponse struct {
 	Headers401 *GetActionItemResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetActionItemResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *GetActionItemResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *GetActionItemResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8343,6 +8723,11 @@ func (r GetActionItemResponse) GetJSON403() *ErrorEnvelope {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetActionItemResponse) GetJSON404() *ErrorEnvelope {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetActionItemResponse) GetJSON409() *ErrorEnvelope {
+	return r.JSON409
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -8399,6 +8784,11 @@ type GetImpactAnalysisResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// GetImpactAnalysisResponse409Headers the declared response headers of an HTTP 409 response for GetImpactAnalysis
+type GetImpactAnalysisResponse409Headers struct {
+	RetryAfter *int
+}
+
 // GetImpactAnalysisResponse429Headers the declared response headers of an HTTP 429 response for GetImpactAnalysis
 type GetImpactAnalysisResponse429Headers struct {
 	RetryAfter *int
@@ -8422,6 +8812,8 @@ type GetImpactAnalysisResponse struct {
 	JSON403 *ErrorEnvelope
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorEnvelope
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorEnvelope
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ErrorEnvelope
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -8432,6 +8824,8 @@ type GetImpactAnalysisResponse struct {
 	Headers401 *GetImpactAnalysisResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *GetImpactAnalysisResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *GetImpactAnalysisResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *GetImpactAnalysisResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8461,6 +8855,11 @@ func (r GetImpactAnalysisResponse) GetJSON403() *ErrorEnvelope {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetImpactAnalysisResponse) GetJSON404() *ErrorEnvelope {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetImpactAnalysisResponse) GetJSON409() *ErrorEnvelope {
+	return r.JSON409
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -8517,6 +8916,11 @@ type StartImpactAnalysisResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// StartImpactAnalysisResponse409Headers the declared response headers of an HTTP 409 response for StartImpactAnalysis
+type StartImpactAnalysisResponse409Headers struct {
+	RetryAfter *int
+}
+
 // StartImpactAnalysisResponse429Headers the declared response headers of an HTTP 429 response for StartImpactAnalysis
 type StartImpactAnalysisResponse429Headers struct {
 	RetryAfter *int
@@ -8558,6 +8962,8 @@ type StartImpactAnalysisResponse struct {
 	Headers401 *StartImpactAnalysisResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *StartImpactAnalysisResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *StartImpactAnalysisResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *StartImpactAnalysisResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8663,6 +9069,11 @@ type ListImpactAnalysisAccessPathsResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// ListImpactAnalysisAccessPathsResponse409Headers the declared response headers of an HTTP 409 response for ListImpactAnalysisAccessPaths
+type ListImpactAnalysisAccessPathsResponse409Headers struct {
+	RetryAfter *int
+}
+
 // ListImpactAnalysisAccessPathsResponse429Headers the declared response headers of an HTTP 429 response for ListImpactAnalysisAccessPaths
 type ListImpactAnalysisAccessPathsResponse429Headers struct {
 	RetryAfter *int
@@ -8698,6 +9109,8 @@ type ListImpactAnalysisAccessPathsResponse struct {
 	Headers401 *ListImpactAnalysisAccessPathsResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *ListImpactAnalysisAccessPathsResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ListImpactAnalysisAccessPathsResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *ListImpactAnalysisAccessPathsResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -8788,6 +9201,11 @@ type ListImpactAnalysisServicesResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// ListImpactAnalysisServicesResponse409Headers the declared response headers of an HTTP 409 response for ListImpactAnalysisServices
+type ListImpactAnalysisServicesResponse409Headers struct {
+	RetryAfter *int
+}
+
 // ListImpactAnalysisServicesResponse429Headers the declared response headers of an HTTP 429 response for ListImpactAnalysisServices
 type ListImpactAnalysisServicesResponse429Headers struct {
 	RetryAfter *int
@@ -8823,6 +9241,8 @@ type ListImpactAnalysisServicesResponse struct {
 	Headers401 *ListImpactAnalysisServicesResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *ListImpactAnalysisServicesResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ListImpactAnalysisServicesResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *ListImpactAnalysisServicesResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9029,6 +9449,11 @@ type CreateAwsDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateAwsDeploymentResponse409Headers the declared response headers of an HTTP 409 response for CreateAwsDeployment
+type CreateAwsDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateAwsDeploymentResponse429Headers the declared response headers of an HTTP 429 response for CreateAwsDeployment
 type CreateAwsDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -9068,6 +9493,8 @@ type CreateAwsDeploymentResponse struct {
 	Headers401 *CreateAwsDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateAwsDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateAwsDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateAwsDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9163,6 +9590,11 @@ type DeleteAwsDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteAwsDeploymentResponse409Headers the declared response headers of an HTTP 409 response for DeleteAwsDeployment
+type DeleteAwsDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteAwsDeploymentResponse429Headers the declared response headers of an HTTP 429 response for DeleteAwsDeployment
 type DeleteAwsDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -9200,6 +9632,8 @@ type DeleteAwsDeploymentResponse struct {
 	Headers401 *DeleteAwsDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteAwsDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteAwsDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteAwsDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9425,6 +9859,11 @@ type UpdateAwsDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// UpdateAwsDeploymentResponse409Headers the declared response headers of an HTTP 409 response for UpdateAwsDeployment
+type UpdateAwsDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // UpdateAwsDeploymentResponse429Headers the declared response headers of an HTTP 429 response for UpdateAwsDeployment
 type UpdateAwsDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -9468,6 +9907,8 @@ type UpdateAwsDeploymentResponse struct {
 	Headers401 *UpdateAwsDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateAwsDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateAwsDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateAwsDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9578,6 +10019,11 @@ type RotateAwsExternalIDResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// RotateAwsExternalIDResponse409Headers the declared response headers of an HTTP 409 response for RotateAwsExternalID
+type RotateAwsExternalIDResponse409Headers struct {
+	RetryAfter *int
+}
+
 // RotateAwsExternalIDResponse429Headers the declared response headers of an HTTP 429 response for RotateAwsExternalID
 type RotateAwsExternalIDResponse429Headers struct {
 	RetryAfter *int
@@ -9621,6 +10067,8 @@ type RotateAwsExternalIDResponse struct {
 	Headers401 *RotateAwsExternalIDResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *RotateAwsExternalIDResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *RotateAwsExternalIDResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *RotateAwsExternalIDResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9731,6 +10179,11 @@ type VerifyAwsDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// VerifyAwsDeploymentResponse409Headers the declared response headers of an HTTP 409 response for VerifyAwsDeployment
+type VerifyAwsDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // VerifyAwsDeploymentResponse429Headers the declared response headers of an HTTP 429 response for VerifyAwsDeployment
 type VerifyAwsDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -9774,6 +10227,8 @@ type VerifyAwsDeploymentResponse struct {
 	Headers401 *VerifyAwsDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *VerifyAwsDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *VerifyAwsDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *VerifyAwsDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -9884,6 +10339,11 @@ type CreateAzureDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateAzureDeploymentResponse409Headers the declared response headers of an HTTP 409 response for CreateAzureDeployment
+type CreateAzureDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateAzureDeploymentResponse429Headers the declared response headers of an HTTP 429 response for CreateAzureDeployment
 type CreateAzureDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -9923,6 +10383,8 @@ type CreateAzureDeploymentResponse struct {
 	Headers401 *CreateAzureDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateAzureDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateAzureDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateAzureDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -10018,6 +10480,11 @@ type DeleteAzureDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteAzureDeploymentResponse409Headers the declared response headers of an HTTP 409 response for DeleteAzureDeployment
+type DeleteAzureDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteAzureDeploymentResponse429Headers the declared response headers of an HTTP 429 response for DeleteAzureDeployment
 type DeleteAzureDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -10055,6 +10522,8 @@ type DeleteAzureDeploymentResponse struct {
 	Headers401 *DeleteAzureDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteAzureDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteAzureDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteAzureDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -10280,6 +10749,11 @@ type UpdateAzureDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// UpdateAzureDeploymentResponse409Headers the declared response headers of an HTTP 409 response for UpdateAzureDeployment
+type UpdateAzureDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // UpdateAzureDeploymentResponse429Headers the declared response headers of an HTTP 429 response for UpdateAzureDeployment
 type UpdateAzureDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -10323,6 +10797,8 @@ type UpdateAzureDeploymentResponse struct {
 	Headers401 *UpdateAzureDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateAzureDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateAzureDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateAzureDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -10664,6 +11140,11 @@ type PutAzureLogSourceResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// PutAzureLogSourceResponse409Headers the declared response headers of an HTTP 409 response for PutAzureLogSource
+type PutAzureLogSourceResponse409Headers struct {
+	RetryAfter *int
+}
+
 // PutAzureLogSourceResponse429Headers the declared response headers of an HTTP 429 response for PutAzureLogSource
 type PutAzureLogSourceResponse429Headers struct {
 	RetryAfter *int
@@ -10703,6 +11184,8 @@ type PutAzureLogSourceResponse struct {
 	Headers401 *PutAzureLogSourceResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *PutAzureLogSourceResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *PutAzureLogSourceResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *PutAzureLogSourceResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -10808,6 +11291,11 @@ type VerifyAzureDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// VerifyAzureDeploymentResponse409Headers the declared response headers of an HTTP 409 response for VerifyAzureDeployment
+type VerifyAzureDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // VerifyAzureDeploymentResponse429Headers the declared response headers of an HTTP 429 response for VerifyAzureDeployment
 type VerifyAzureDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -10851,6 +11339,8 @@ type VerifyAzureDeploymentResponse struct {
 	Headers401 *VerifyAzureDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *VerifyAzureDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *VerifyAzureDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *VerifyAzureDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -10961,6 +11451,11 @@ type CreateGcpDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateGcpDeploymentResponse409Headers the declared response headers of an HTTP 409 response for CreateGcpDeployment
+type CreateGcpDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateGcpDeploymentResponse429Headers the declared response headers of an HTTP 429 response for CreateGcpDeployment
 type CreateGcpDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -11000,6 +11495,8 @@ type CreateGcpDeploymentResponse struct {
 	Headers401 *CreateGcpDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateGcpDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateGcpDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateGcpDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -11095,6 +11592,11 @@ type DeleteGcpDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteGcpDeploymentResponse409Headers the declared response headers of an HTTP 409 response for DeleteGcpDeployment
+type DeleteGcpDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteGcpDeploymentResponse429Headers the declared response headers of an HTTP 429 response for DeleteGcpDeployment
 type DeleteGcpDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -11132,6 +11634,8 @@ type DeleteGcpDeploymentResponse struct {
 	Headers401 *DeleteGcpDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteGcpDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteGcpDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteGcpDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -11357,6 +11861,11 @@ type UpdateGcpDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// UpdateGcpDeploymentResponse409Headers the declared response headers of an HTTP 409 response for UpdateGcpDeployment
+type UpdateGcpDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // UpdateGcpDeploymentResponse429Headers the declared response headers of an HTTP 429 response for UpdateGcpDeployment
 type UpdateGcpDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -11400,6 +11909,8 @@ type UpdateGcpDeploymentResponse struct {
 	Headers401 *UpdateGcpDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateGcpDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateGcpDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateGcpDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -11510,6 +12021,11 @@ type VerifyGcpDeploymentResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// VerifyGcpDeploymentResponse409Headers the declared response headers of an HTTP 409 response for VerifyGcpDeployment
+type VerifyGcpDeploymentResponse409Headers struct {
+	RetryAfter *int
+}
+
 // VerifyGcpDeploymentResponse429Headers the declared response headers of an HTTP 429 response for VerifyGcpDeployment
 type VerifyGcpDeploymentResponse429Headers struct {
 	RetryAfter *int
@@ -11553,6 +12069,8 @@ type VerifyGcpDeploymentResponse struct {
 	Headers401 *VerifyGcpDeploymentResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *VerifyGcpDeploymentResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *VerifyGcpDeploymentResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *VerifyGcpDeploymentResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -12121,6 +12639,11 @@ type CreateIntegrationResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateIntegrationResponse409Headers the declared response headers of an HTTP 409 response for CreateIntegration
+type CreateIntegrationResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateIntegrationResponse429Headers the declared response headers of an HTTP 429 response for CreateIntegration
 type CreateIntegrationResponse429Headers struct {
 	RetryAfter *int
@@ -12162,6 +12685,8 @@ type CreateIntegrationResponse struct {
 	Headers401 *CreateIntegrationResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateIntegrationResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateIntegrationResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateIntegrationResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -12380,6 +12905,11 @@ type DeleteIntegrationResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteIntegrationResponse409Headers the declared response headers of an HTTP 409 response for DeleteIntegration
+type DeleteIntegrationResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteIntegrationResponse429Headers the declared response headers of an HTTP 429 response for DeleteIntegration
 type DeleteIntegrationResponse429Headers struct {
 	RetryAfter *int
@@ -12415,6 +12945,8 @@ type DeleteIntegrationResponse struct {
 	Headers401 *DeleteIntegrationResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteIntegrationResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteIntegrationResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteIntegrationResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -12635,6 +13167,11 @@ type UpdateIntegrationResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// UpdateIntegrationResponse409Headers the declared response headers of an HTTP 409 response for UpdateIntegration
+type UpdateIntegrationResponse409Headers struct {
+	RetryAfter *int
+}
+
 // UpdateIntegrationResponse429Headers the declared response headers of an HTTP 429 response for UpdateIntegration
 type UpdateIntegrationResponse429Headers struct {
 	RetryAfter *int
@@ -12678,6 +13215,8 @@ type UpdateIntegrationResponse struct {
 	Headers401 *UpdateIntegrationResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *UpdateIntegrationResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *UpdateIntegrationResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *UpdateIntegrationResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -13010,6 +13549,11 @@ type CreateNotificationRecipientResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateNotificationRecipientResponse409Headers the declared response headers of an HTTP 409 response for CreateNotificationRecipient
+type CreateNotificationRecipientResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateNotificationRecipientResponse429Headers the declared response headers of an HTTP 429 response for CreateNotificationRecipient
 type CreateNotificationRecipientResponse429Headers struct {
 	RetryAfter *int
@@ -13049,6 +13593,8 @@ type CreateNotificationRecipientResponse struct {
 	Headers401 *CreateNotificationRecipientResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateNotificationRecipientResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateNotificationRecipientResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateNotificationRecipientResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -13144,6 +13690,11 @@ type DeleteNotificationRecipientResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// DeleteNotificationRecipientResponse409Headers the declared response headers of an HTTP 409 response for DeleteNotificationRecipient
+type DeleteNotificationRecipientResponse409Headers struct {
+	RetryAfter *int
+}
+
 // DeleteNotificationRecipientResponse429Headers the declared response headers of an HTTP 429 response for DeleteNotificationRecipient
 type DeleteNotificationRecipientResponse429Headers struct {
 	RetryAfter *int
@@ -13179,6 +13730,8 @@ type DeleteNotificationRecipientResponse struct {
 	Headers401 *DeleteNotificationRecipientResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *DeleteNotificationRecipientResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *DeleteNotificationRecipientResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *DeleteNotificationRecipientResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -13399,6 +13952,11 @@ type ReplaceNotificationRecipientResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// ReplaceNotificationRecipientResponse409Headers the declared response headers of an HTTP 409 response for ReplaceNotificationRecipient
+type ReplaceNotificationRecipientResponse409Headers struct {
+	RetryAfter *int
+}
+
 // ReplaceNotificationRecipientResponse429Headers the declared response headers of an HTTP 429 response for ReplaceNotificationRecipient
 type ReplaceNotificationRecipientResponse429Headers struct {
 	RetryAfter *int
@@ -13442,6 +14000,8 @@ type ReplaceNotificationRecipientResponse struct {
 	Headers401 *ReplaceNotificationRecipientResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *ReplaceNotificationRecipientResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ReplaceNotificationRecipientResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *ReplaceNotificationRecipientResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -13663,6 +14223,11 @@ type CreateNotificationRuleResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// CreateNotificationRuleResponse409Headers the declared response headers of an HTTP 409 response for CreateNotificationRule
+type CreateNotificationRuleResponse409Headers struct {
+	RetryAfter *int
+}
+
 // CreateNotificationRuleResponse429Headers the declared response headers of an HTTP 429 response for CreateNotificationRule
 type CreateNotificationRuleResponse429Headers struct {
 	RetryAfter *int
@@ -13702,6 +14267,8 @@ type CreateNotificationRuleResponse struct {
 	Headers401 *CreateNotificationRuleResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *CreateNotificationRuleResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *CreateNotificationRuleResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *CreateNotificationRuleResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -14170,6 +14737,11 @@ type ReplaceNotificationRuleResponse403Headers struct {
 	WWWAuthenticate *string
 }
 
+// ReplaceNotificationRuleResponse409Headers the declared response headers of an HTTP 409 response for ReplaceNotificationRule
+type ReplaceNotificationRuleResponse409Headers struct {
+	RetryAfter *int
+}
+
 // ReplaceNotificationRuleResponse429Headers the declared response headers of an HTTP 429 response for ReplaceNotificationRule
 type ReplaceNotificationRuleResponse429Headers struct {
 	RetryAfter *int
@@ -14213,6 +14785,8 @@ type ReplaceNotificationRuleResponse struct {
 	Headers401 *ReplaceNotificationRuleResponse401Headers
 	// Headers403 the parsed response headers for an HTTP 403 response
 	Headers403 *ReplaceNotificationRuleResponse403Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ReplaceNotificationRuleResponse409Headers
 	// Headers429 the parsed response headers for an HTTP 429 response
 	Headers429 *ReplaceNotificationRuleResponse429Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
@@ -14974,9 +15548,19 @@ func (r GetWhoamiResponse) ContentType() string {
 	return ""
 }
 
-// CreateActionItemWithBodyWithResponse Create an action item draft that moves one AWS account into another organizational unit
+// CreateActionItemWithBodyWithResponse Create an action item draft
 //
-// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+//
+// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14989,9 +15573,19 @@ func (c *ClientWithResponses) CreateActionItemWithBodyWithResponse(ctx context.C
 	return ParseCreateActionItemResponse(rsp)
 }
 
-// CreateActionItemWithResponse Create an action item draft that moves one AWS account into another organizational unit
+// CreateActionItemWithResponse Create an action item draft
 //
-// Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+// Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.
+//
+// The draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.
+// - 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15006,7 +15600,13 @@ func (c *ClientWithResponses) CreateActionItemWithResponse(ctx context.Context, 
 
 // DeleteActionItemWithResponse Discard an action item draft
 //
-// Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.
+// Discard drafts you no longer need. Answers 204 with no body.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: draft_changed`: the draft was edited while the request ran. Read it and retry.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -15021,6 +15621,13 @@ func (c *ClientWithResponses) DeleteActionItemWithResponse(ctx context.Context, 
 
 // GetActionItemWithResponse Return one action item and its active version
 //
+// The impact analysis of the active version is read with `GET /v1/action-items/{id}/impact-analysis`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/action-items/{id} (the `GetActionItem` operationId).
@@ -15034,7 +15641,13 @@ func (c *ClientWithResponses) GetActionItemWithResponse(ctx context.Context, id 
 
 // GetImpactAnalysisWithResponse Return the latest impact analysis of an action item's active version
 //
-// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.
+// The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Poll no more often than every 30 seconds. When `configured.status` is `finished`, the summary has counts by change type: page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -15049,7 +15662,21 @@ func (c *ClientWithResponses) GetImpactAnalysisWithResponse(ctx context.Context,
 
 // StartImpactAnalysisWithBodyWithResponse Start an impact analysis of an action item's active version
 //
-// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+//
+// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15064,7 +15691,21 @@ func (c *ClientWithResponses) StartImpactAnalysisWithBodyWithResponse(ctx contex
 
 // StartImpactAnalysisWithResponse Start an impact analysis of an action item's active version
 //
-// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.
+// With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.
+//
+// Then poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.
+//
+// **Errors**
+//
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.
+// - 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.
+// - 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.
+// - 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.
+// - 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.
+// - 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.
+// - 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15079,7 +15720,17 @@ func (c *ClientWithResponses) StartImpactAnalysisWithResponse(ctx context.Contex
 
 // ListImpactAnalysisAccessPathsWithResponse List the access paths the latest impact analysis changes, one page at a time
 //
-// Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+// Filter by `changeType` and by `accessStatus`. `?changeType=removed&accessStatus=observed` lists the access the change would block, and `?changeType=removed&accessStatus=not_observable` the access it may block where Act cannot tell. `removed` covers paths where every changed action is removed: a `mixed` path can lose an action in use too, so read `?changeType=mixed` as well. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -15094,7 +15745,17 @@ func (c *ClientWithResponses) ListImpactAnalysisAccessPathsWithResponse(ctx cont
 
 // ListImpactAnalysisServicesWithResponse List effective access per AWS service before and after the change, one page at a time
 //
-// Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+// Each row is one service at one account, organizational unit or root the change applies to, and says how the change moves its effective access, per access level. Which access is in use is on `/access-paths`, by `accessStatus`. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.
+//
+// **Errors**
+//
+// - 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.
+// - 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.
+// - 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.
+// - 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.
+// - 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.
+// - 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.
+// - 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -16047,6 +16708,16 @@ func ParseCreateActionItemResponse(rsp *http.Response) (*CreateActionItemRespons
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateActionItemResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateActionItemResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16168,6 +16839,16 @@ func ParseDeleteActionItemResponse(rsp *http.Response) (*DeleteActionItemRespons
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteActionItemResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteActionItemResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16242,6 +16923,13 @@ func ParseGetActionItemResponse(rsp *http.Response) (*GetActionItemResponse, err
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ErrorEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -16286,6 +16974,16 @@ func ParseGetActionItemResponse(rsp *http.Response) (*GetActionItemResponse, err
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers GetActionItemResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers GetActionItemResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16360,6 +17058,13 @@ func ParseGetImpactAnalysisResponse(rsp *http.Response) (*GetImpactAnalysisRespo
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorEnvelope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ErrorEnvelope
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -16404,6 +17109,16 @@ func ParseGetImpactAnalysisResponse(rsp *http.Response) (*GetImpactAnalysisRespo
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers GetImpactAnalysisResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers GetImpactAnalysisResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16550,6 +17265,16 @@ func ParseStartImpactAnalysisResponse(rsp *http.Response) (*StartImpactAnalysisR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers StartImpactAnalysisResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers StartImpactAnalysisResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16675,6 +17400,16 @@ func ParseListImpactAnalysisAccessPathsResponse(rsp *http.Response) (*ListImpact
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers ListImpactAnalysisAccessPathsResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers ListImpactAnalysisAccessPathsResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -16800,6 +17535,16 @@ func ParseListImpactAnalysisServicesResponse(rsp *http.Response) (*ListImpactAna
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers ListImpactAnalysisServicesResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers ListImpactAnalysisServicesResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17053,6 +17798,16 @@ func ParseCreateAwsDeploymentResponse(rsp *http.Response) (*CreateAwsDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateAwsDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateAwsDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17185,6 +17940,16 @@ func ParseDeleteAwsDeploymentResponse(rsp *http.Response) (*DeleteAwsDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteAwsDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteAwsDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17469,6 +18234,16 @@ func ParseUpdateAwsDeploymentResponse(rsp *http.Response) (*UpdateAwsDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateAwsDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateAwsDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17625,6 +18400,16 @@ func ParseRotateAwsExternalIDResponse(rsp *http.Response) (*RotateAwsExternalIDR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers RotateAwsExternalIDResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers RotateAwsExternalIDResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17781,6 +18566,16 @@ func ParseVerifyAwsDeploymentResponse(rsp *http.Response) (*VerifyAwsDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers VerifyAwsDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers VerifyAwsDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -17923,6 +18718,16 @@ func ParseCreateAzureDeploymentResponse(rsp *http.Response) (*CreateAzureDeploym
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateAzureDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateAzureDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -18055,6 +18860,16 @@ func ParseDeleteAzureDeploymentResponse(rsp *http.Response) (*DeleteAzureDeploym
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteAzureDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteAzureDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -18339,6 +19154,16 @@ func ParseUpdateAzureDeploymentResponse(rsp *http.Response) (*UpdateAzureDeploym
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateAzureDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateAzureDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -18714,6 +19539,16 @@ func ParsePutAzureLogSourceResponse(rsp *http.Response) (*PutAzureLogSourceRespo
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers PutAzureLogSourceResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers PutAzureLogSourceResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -18870,6 +19705,16 @@ func ParseVerifyAzureDeploymentResponse(rsp *http.Response) (*VerifyAzureDeploym
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers VerifyAzureDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers VerifyAzureDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -19012,6 +19857,16 @@ func ParseCreateGcpDeploymentResponse(rsp *http.Response) (*CreateGcpDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateGcpDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateGcpDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -19144,6 +19999,16 @@ func ParseDeleteGcpDeploymentResponse(rsp *http.Response) (*DeleteGcpDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteGcpDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteGcpDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -19428,6 +20293,16 @@ func ParseUpdateGcpDeploymentResponse(rsp *http.Response) (*UpdateGcpDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateGcpDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateGcpDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -19584,6 +20459,16 @@ func ParseVerifyGcpDeploymentResponse(rsp *http.Response) (*VerifyGcpDeploymentR
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers VerifyGcpDeploymentResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers VerifyGcpDeploymentResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -20191,6 +21076,16 @@ func ParseCreateIntegrationResponse(rsp *http.Response) (*CreateIntegrationRespo
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateIntegrationResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateIntegrationResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -20437,6 +21332,16 @@ func ParseDeleteIntegrationResponse(rsp *http.Response) (*DeleteIntegrationRespo
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteIntegrationResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteIntegrationResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -20721,6 +21626,16 @@ func ParseUpdateIntegrationResponse(rsp *http.Response) (*UpdateIntegrationRespo
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers UpdateIntegrationResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers UpdateIntegrationResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -21085,6 +22000,16 @@ func ParseCreateNotificationRecipientResponse(rsp *http.Response) (*CreateNotifi
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateNotificationRecipientResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateNotificationRecipientResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -21213,6 +22138,16 @@ func ParseDeleteNotificationRecipientResponse(rsp *http.Response) (*DeleteNotifi
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers DeleteNotificationRecipientResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers DeleteNotificationRecipientResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -21497,6 +22432,16 @@ func ParseReplaceNotificationRecipientResponse(rsp *http.Response) (*ReplaceNoti
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers ReplaceNotificationRecipientResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers ReplaceNotificationRecipientResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -21750,6 +22695,16 @@ func ParseCreateNotificationRuleResponse(rsp *http.Response) (*CreateNotificatio
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers CreateNotificationRuleResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers CreateNotificationRuleResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -22280,6 +23235,16 @@ func ParseReplaceNotificationRuleResponse(rsp *http.Response) (*ReplaceNotificat
 			headers.WWWAuthenticate = &value
 		}
 		response.Headers403 = &headers
+	case rsp.StatusCode == 409:
+		var headers ReplaceNotificationRuleResponse409Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers409 = &headers
 	case rsp.StatusCode == 429:
 		var headers ReplaceNotificationRuleResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {

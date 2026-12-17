@@ -22,35 +22,43 @@
   "tags": [
     {
       "name": "identity",
+      "x-displayName": "Identity",
       "description": "Who the calling token is"
     },
     {
       "name": "onboarding",
+      "x-displayName": "Onboarding",
       "description": "Values needed before a deployment is created"
     },
     {
       "name": "deployments",
+      "x-displayName": "Deployments",
       "description": "Cloud deployments of the calling tenant"
     },
     {
       "name": "integrations",
+      "x-displayName": "Integrations",
       "description": "Integrations installed in the calling tenant; secrets are write-only"
     },
     {
       "name": "notifications",
+      "x-displayName": "Notifications",
       "description": "Notification rules, the events they match and the recipients they send to"
     },
     {
       "name": "users",
+      "x-displayName": "Users",
       "description": "Act users of the calling tenant, found by exact email address"
     },
     {
       "name": "action-items",
-      "description": "Changes to check before they are applied, starting with AWS account moves"
+      "x-displayName": "Action items",
+      "description": "Drafts of changes to your cloud, such as a new service control policy (SCP) or resource control policy (RCP). Run an impact analysis on a draft to see what the change would do before it is applied. Today the API accepts AWS account moves; more change types follow.\n\n1. In Settings, create an API key with Action items and Impact analysis, both read and write.\n2. Create a draft: `POST /v1/action-items` with a name, the change and an `Idempotency-Key` header. It answers 201 with the draft, its `versionId`, and `checks`, which says which parts of an impact analysis the change can get.\n3. Start an impact analysis: `POST /v1/action-items/{id}/impact-analysis` with no body. It answers 202 when it starts one, and 200 with the existing one when the draft already has one running or finished on the latest cloud data.\n4. Poll `GET /v1/action-items/{id}/impact-analysis`, no more often than every 30 seconds, until `configured.status` is no longer `running`.\n5. When `configured.status` is `finished`, read the counts by change type in the summary, then page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service, before and after.\n6. Discard drafts you no longer need with `DELETE /v1/action-items/{id}`."
     },
     {
       "name": "impact-analysis",
-      "description": "What a change to an action item would do to access, configured and observed, before it is applied"
+      "x-displayName": "Impact analysis",
+      "description": "What a change to an action item would do to access, before it is applied. An impact analysis runs on the active version of an action item and has two parts:\n\n- `configured`: what the change does to access paths, computed on the latest cloud data.\n- `observed`: how the change judges the events your cloud records over a window. It is not served yet, so it reads `null`, and a start that gives a window answers 422 `observed_not_available`.\n\nIn the Act app, the configured part and the past part of the observed window appear as the lookback simulation, and the future part of the window as the live simulation.\n\nStart one and poll its summary until `configured.status` is no longer `running`. Read its lists when it is `finished`, and start again with a new `Idempotency-Key` when it is `failed` or `results_expired`. Every list returns `results`, `coverage` (which cloud data the results stand on) and `nextPageToken`. The steps are under Action items."
     }
   ],
   "security": [
@@ -534,7 +542,7 @@
               "minLength": 1,
               "maxLength": 32,
               "pattern": "^[a-z0-9-]+$",
-              "description": "Distinguishes a second deployment over the same target; leave out for the usual single deployment"
+              "description": "Not supported for GCP yet; setting it answers 400 invalid_request"
             }
           }
         ],
@@ -1407,6 +1415,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -1597,6 +1613,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -1767,6 +1791,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -1958,6 +1990,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -2159,6 +2199,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -2520,6 +2568,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -2710,6 +2766,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -2880,6 +2944,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -3071,6 +3143,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -3404,6 +3484,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -3896,6 +3984,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -4086,6 +4182,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -4256,6 +4360,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -4447,6 +4559,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -4921,6 +5041,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "415": {
@@ -5270,6 +5398,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -5451,6 +5587,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -6200,6 +6344,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "415": {
@@ -6702,6 +6854,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -7339,6 +7499,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "415": {
@@ -7690,6 +7858,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -7874,6 +8050,14 @@
                   "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
             }
           },
           "412": {
@@ -7947,8 +8131,8 @@
     "/v1/action-items": {
       "post": {
         "operationId": "createActionItem",
-        "summary": "Create an action item draft that moves one AWS account into another organizational unit",
-        "description": "Act checks the move before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused move answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.",
+        "summary": "Create an action item draft",
+        "description": "Act checks the change before it stores anything, with the rules the app applies, such as an account Act does not know or a target that does not exist. A refused change answers `invalid_request` with a `reason` and a JSON `pointer` into the request body. A retry with the same `Idempotency-Key` and body within 24 hours answers with the draft the first request created.\n\nThe draft carries its `versionId` and `checks`, which says which parts of an impact analysis the change can get. Start one with `POST /v1/action-items/{id}/impact-analysis`.\n\n**Errors**\n\n- 400 `invalid_request` with `attribute` and `pointer`: a field does not match its schema. Fix the request.\n- 400 `invalid_request` with `reason` and `pointer`: Act refused the change. `account_not_found`: Act does not know the account. `target_not_found`: no such organizational unit or root. `management_account`: a management account cannot move. `already_in_target`: the account is already there. Fix the move.\n- 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.\n- 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.\n- 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body, or it is more than 24 hours old and its draft has been deleted. Use a new key for a new request.",
         "tags": [
           "action-items"
         ],
@@ -7970,6 +8154,23 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ActionItemCreate"
+              },
+              "examples": {
+                "accountMove": {
+                  "summary": "Move one AWS account into another organizational unit",
+                  "value": {
+                    "type": "aws_iam",
+                    "displayName": "Move payments-prod to Sandbox",
+                    "changes": [
+                      {
+                        "type": "account",
+                        "operation": "move",
+                        "accountId": "123456789012",
+                        "targetOuArn": "arn:aws:organizations::111122223333:ou/o-a1b2c3d4e5/ou-ab12-cdef3456"
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -7981,6 +8182,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ActionItem"
+                },
+                "examples": {
+                  "draft": {
+                    "summary": "The draft, with its active version and the parts it can get",
+                    "value": {
+                      "id": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "type": "aws_iam",
+                      "displayName": "Move payments-prod to Sandbox",
+                      "changes": [
+                        {
+                          "type": "account",
+                          "operation": "move",
+                          "accountId": "123456789012",
+                          "targetOuArn": "arn:aws:organizations::111122223333:ou/o-a1b2c3d4e5/ou-ab12-cdef3456"
+                        }
+                      ],
+                      "checks": {
+                        "configured": "supported",
+                        "observed": "supported"
+                      },
+                      "createdBy": {
+                        "kind": "service_account",
+                        "id": "svc_4f2a",
+                        "name": "Account moves"
+                      },
+                      "createdAt": "2026-12-15T09:12:03Z",
+                      "updatedAt": "2026-12-15T09:12:03Z"
+                    }
+                  }
                 }
               }
             }
@@ -7991,6 +8222,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidField": {
+                    "summary": "A field does not match its schema: fix it",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1C2D3E4F5G6H7J8K9M0N",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "changes.0.accountId",
+                          "pointer": "/changes/0/accountId",
+                          "issues": [
+                            {
+                              "attribute": "changes.0.accountId",
+                              "pointer": "/changes/0/accountId",
+                              "message": "Invalid string: must match pattern /^\\d{12}$/"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "refusedMove": {
+                    "summary": "Act refused the move: `reason` says why and `pointer` points at the field",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K4B2M3N4P5Q6R7S8T9V0W",
+                        "retryable": false,
+                        "details": {
+                          "reason": "account_not_found",
+                          "pointer": "/changes/0/accountId"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8001,6 +8271,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8019,6 +8302,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.createActionItem",
+                          "requiredScope": "action-items:write"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.createActionItem"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8037,6 +8351,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "requestInProgress": {
+                    "summary": "A request with this `Idempotency-Key` is still being handled: retry after `Retry-After` seconds",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3A4B5C6D7E8F9G0H1J2K",
+                        "retryable": true,
+                        "details": {
+                          "reason": "request_in_progress"
+                        }
+                      }
+                    }
+                  },
+                  "cloudDataNotReady": {
+                    "summary": "Act has not finished reading your cloud yet: retry once the first scan has finished",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3E5F6G7H8J9K0M1N2P3Q",
+                        "retryable": false,
+                        "details": {
+                          "reason": "cloud_data_not_ready"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8047,6 +8399,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unsupportedMediaType": {
+                    "summary": "The body is not JSON: send `Content-Type: application/json`",
+                    "value": {
+                      "error": {
+                        "code": "unsupported_media_type",
+                        "message": "The request body must be application/json",
+                        "requestId": "req_01JF3K0D1E2F3G4H5J6K7M8N9P",
+                        "retryable": false,
+                        "details": {
+                          "contentType": "text/plain",
+                          "accepted": [
+                            "application/json"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8057,6 +8428,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "idempotencyMismatch": {
+                    "summary": "The `Idempotency-Key` was used with a different body: use a new key for a new request",
+                    "value": {
+                      "error": {
+                        "code": "idempotency_mismatch",
+                        "message": "The idempotency key was used with a different request",
+                        "requestId": "req_01JF3K4A5B6C7D8E9F0G1H2J3K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8067,6 +8451,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8085,6 +8485,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8095,6 +8508,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8123,6 +8549,7 @@
       "get": {
         "operationId": "getActionItem",
         "summary": "Return one action item and its active version",
+        "description": "The impact analysis of the active version is read with `GET /v1/action-items/{id}/impact-analysis`.\n\n**Errors**\n\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.",
         "tags": [
           "action-items"
         ],
@@ -8144,6 +8571,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ActionItem"
+                },
+                "examples": {
+                  "draft": {
+                    "summary": "A draft and its active version",
+                    "value": {
+                      "id": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "type": "aws_iam",
+                      "displayName": "Move payments-prod to Sandbox",
+                      "changes": [
+                        {
+                          "type": "account",
+                          "operation": "move",
+                          "accountId": "123456789012",
+                          "targetOuArn": "arn:aws:organizations::111122223333:ou/o-a1b2c3d4e5/ou-ab12-cdef3456"
+                        }
+                      ],
+                      "checks": {
+                        "configured": "supported",
+                        "observed": "supported"
+                      },
+                      "createdBy": {
+                        "kind": "service_account",
+                        "id": "svc_4f2a",
+                        "name": "Account moves"
+                      },
+                      "createdAt": "2026-12-15T09:12:03Z",
+                      "updatedAt": "2026-12-15T09:12:03Z"
+                    }
+                  }
                 }
               }
             }
@@ -8154,6 +8611,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8164,6 +8645,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8182,6 +8676,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.getActionItem",
+                          "requiredScope": "action-items:read"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.getActionItem"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8200,6 +8725,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8210,6 +8782,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8228,6 +8816,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8238,6 +8839,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8263,7 +8877,7 @@
       "delete": {
         "operationId": "deleteActionItem",
         "summary": "Discard an action item draft",
-        "description": "Only drafts can be discarded. Any other action item answers 409 `conflict` with `reason: not_a_draft`.",
+        "description": "Discard drafts you no longer need. Answers 204 with no body.\n\n**Errors**\n\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.\n- 409 `conflict` with `reason: draft_changed`: the draft was edited while the request ran. Read it and retry.",
         "tags": [
           "action-items"
         ],
@@ -8288,6 +8902,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8298,6 +8936,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8316,6 +8967,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.deleteActionItem",
+                          "requiredScope": "action-items:write"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.deleteActionItem"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8334,6 +9016,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8344,6 +9039,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8354,6 +9073,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8372,6 +9107,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8382,6 +9130,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8410,7 +9171,7 @@
       "post": {
         "operationId": "startImpactAnalysis",
         "summary": "Start an impact analysis of an action item's active version",
-        "description": "With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `done`. A part that failed or whose results expired starts again with 202.",
+        "description": "With no body, only the configured part runs: what the change does to access paths. A body with `start` and `end` also runs the observed part over that window; until it is served, a window answers 422 `observed_not_available`, before the change is checked. The configured part runs whenever the change supports it, and a part the change cannot get reads `not_supported`. A request that asks only for parts the change cannot get answers 422 `change_not_supported`, so a change that gets only the observed part needs a window. Answers 202 when something new starts, and 200 with the existing impact analysis when the active version already has one on the latest cloud data, no new window is given, and every part asked for is `running` or `finished`. A start reruns only the parts it asks for: a part that failed or whose results expired starts again with 202 when the request asks for it, with no body for the configured part or with the window again for the observed part. A 200 or 202 is replayed for its `Idempotency-Key` for 24 hours, so starting again after `failed` or `results_expired` needs a new key. A key that got an error can be retried as it is.\n\nThen poll `GET /v1/action-items/{id}/impact-analysis` until `configured.status` is no longer `running`.\n\n**Errors**\n\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.\n- 409 `conflict` with `reason: change_in_progress`: another start of this action item is under way, or its active version changed during the start. Retry after `Retry-After` seconds.\n- 409 `conflict` with `reason: cloud_data_not_ready`: Act has not finished reading your cloud yet. Retry once the first scan has finished.\n- 409 `conflict` with `reason: request_in_progress`: a request with this `Idempotency-Key` is still being handled. Retry after `Retry-After` seconds.\n- 422 `idempotency_mismatch`: the `Idempotency-Key` was used with a different body. Use a new key for a new request.\n- 422 `change_not_supported`: the change gets none of the parts asked for. The action item's `checks` says which parts it can get.\n- 422 `observed_not_available`: the start gave a window, and the observed part is not served yet. Start without a body.\n- 429 `rate_limited`: too many requests, or too many impact analyses running from the API in your tenant. Wait `Retry-After` seconds, then start again.",
         "tags": [
           "impact-analysis"
         ],
@@ -8441,6 +9202,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ImpactAnalysisStart"
+              },
+              "examples": {
+                "observedWindow": {
+                  "summary": "Add the observed part over a window; answers 422 `observed_not_available` until it is served",
+                  "value": {
+                    "start": "2026-11-15T00:00:00Z",
+                    "end": "2026-12-15T00:00:00Z"
+                  }
+                }
               }
             }
           }
@@ -8452,6 +9222,34 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImpactAnalysis"
+                },
+                "examples": {
+                  "existing": {
+                    "summary": "The active version already has one running or finished",
+                    "value": {
+                      "actionItemId": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "status": "finished",
+                      "startedAt": "2026-12-15T09:12:41Z",
+                      "completedAt": "2026-12-15T09:19:07Z",
+                      "configured": {
+                        "status": "finished",
+                        "dataAsOf": "2026-12-15T06:00:00Z",
+                        "completedAt": "2026-12-15T09:19:07Z",
+                        "failure": null,
+                        "accessPaths": {
+                          "total": 42,
+                          "removed": 30,
+                          "changed": 8,
+                          "added": 3,
+                          "mixed": 1,
+                          "removedAndObserved": 4,
+                          "removedAndNotObservable": 2
+                        }
+                      },
+                      "observed": null
+                    }
+                  }
                 }
               }
             }
@@ -8462,6 +9260,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImpactAnalysis"
+                },
+                "examples": {
+                  "started": {
+                    "summary": "A new impact analysis started on the active version",
+                    "value": {
+                      "actionItemId": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "status": "running",
+                      "startedAt": "2026-12-15T09:12:41Z",
+                      "completedAt": null,
+                      "configured": {
+                        "status": "running",
+                        "dataAsOf": "2026-12-15T06:00:00Z",
+                        "completedAt": null,
+                        "failure": null,
+                        "accessPaths": null
+                      },
+                      "observed": null
+                    }
+                  }
                 }
               }
             }
@@ -8472,6 +9290,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8482,6 +9324,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8500,6 +9355,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.startImpactAnalysis",
+                          "requiredScope": "impact-analysis:write"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.startImpactAnalysis"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8518,6 +9404,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8528,6 +9427,72 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  },
+                  "requestInProgress": {
+                    "summary": "A request with this `Idempotency-Key` is still being handled: retry after `Retry-After` seconds",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3A4B5C6D7E8F9G0H1J2K",
+                        "retryable": true,
+                        "details": {
+                          "reason": "request_in_progress"
+                        }
+                      }
+                    }
+                  },
+                  "cloudDataNotReady": {
+                    "summary": "Act has not finished reading your cloud yet: retry once the first scan has finished",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3E5F6G7H8J9K0M1N2P3Q",
+                        "retryable": false,
+                        "details": {
+                          "reason": "cloud_data_not_ready"
+                        }
+                      }
+                    }
+                  },
+                  "changeInProgress": {
+                    "summary": "Another start of this action item is under way: retry after `Retry-After` seconds",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F6G7H8J9K0M1N2P3Q4R",
+                        "retryable": true,
+                        "details": {
+                          "reason": "change_in_progress"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8538,6 +9503,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unsupportedMediaType": {
+                    "summary": "The body is not JSON: send `Content-Type: application/json`",
+                    "value": {
+                      "error": {
+                        "code": "unsupported_media_type",
+                        "message": "The request body must be application/json",
+                        "requestId": "req_01JF3K0D1E2F3G4H5J6K7M8N9P",
+                        "retryable": false,
+                        "details": {
+                          "contentType": "text/plain",
+                          "accepted": [
+                            "application/json"
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8548,6 +9532,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "idempotencyMismatch": {
+                    "summary": "The `Idempotency-Key` was used with a different body: use a new key for a new request",
+                    "value": {
+                      "error": {
+                        "code": "idempotency_mismatch",
+                        "message": "The idempotency key was used with a different request",
+                        "requestId": "req_01JF3K4A5B6C7D8E9F0G1H2J3K",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "changeNotSupported": {
+                    "summary": "The change gets none of the parts asked for",
+                    "value": {
+                      "error": {
+                        "code": "change_not_supported",
+                        "message": "Act can't run an impact analysis on this type of change",
+                        "requestId": "req_01JF3K4C5D6E7F8G9H0J1K2M3N",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "observedNotAvailable": {
+                    "summary": "The start gave a window, and the observed part is not served yet: start without a body",
+                    "value": {
+                      "error": {
+                        "code": "observed_not_available",
+                        "message": "Observed impact is not available yet",
+                        "requestId": "req_01JF3K4D5E6F7G8H9J0K1M2N3P",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8558,6 +9577,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8576,6 +9611,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8586,6 +9634,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8612,7 +9673,7 @@
       "get": {
         "operationId": "getImpactAnalysis",
         "summary": "Return the latest impact analysis of an action item's active version",
-        "description": "The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Answers 404 `not_found` with `reason: impact_analysis_not_found` when the active version has no impact analysis yet.",
+        "description": "The top `status` stays `running` while any part runs, so read `configured.status` to wait for the access paths. Poll no more often than every 30 seconds. When `configured.status` is `finished`, the summary has counts by change type: page through `/access-paths` for the paths themselves and `/services` for effective access per AWS service.\n\n**Errors**\n\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.",
         "tags": [
           "impact-analysis"
         ],
@@ -8634,6 +9695,73 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImpactAnalysis"
+                },
+                "examples": {
+                  "running": {
+                    "summary": "Still running: poll again",
+                    "value": {
+                      "actionItemId": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "status": "running",
+                      "startedAt": "2026-12-15T09:12:41Z",
+                      "completedAt": null,
+                      "configured": {
+                        "status": "running",
+                        "dataAsOf": "2026-12-15T06:00:00Z",
+                        "completedAt": null,
+                        "failure": null,
+                        "accessPaths": null
+                      },
+                      "observed": null
+                    }
+                  },
+                  "finished": {
+                    "summary": "Finished: read the counts, then the lists",
+                    "value": {
+                      "actionItemId": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "status": "finished",
+                      "startedAt": "2026-12-15T09:12:41Z",
+                      "completedAt": "2026-12-15T09:19:07Z",
+                      "configured": {
+                        "status": "finished",
+                        "dataAsOf": "2026-12-15T06:00:00Z",
+                        "completedAt": "2026-12-15T09:19:07Z",
+                        "failure": null,
+                        "accessPaths": {
+                          "total": 42,
+                          "removed": 30,
+                          "changed": 8,
+                          "added": 3,
+                          "mixed": 1,
+                          "removedAndObserved": 4,
+                          "removedAndNotObservable": 2
+                        }
+                      },
+                      "observed": null
+                    }
+                  },
+                  "failed": {
+                    "summary": "Failed: start again with a new `Idempotency-Key`",
+                    "value": {
+                      "actionItemId": "0b6e9f1a-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+                      "versionId": "7d1e2f3a-4b5c-4d6e-9f0a-1b2c3d4e5f6a",
+                      "status": "failed",
+                      "startedAt": "2026-12-15T09:12:41Z",
+                      "completedAt": "2026-12-15T09:15:22Z",
+                      "configured": {
+                        "status": "failed",
+                        "dataAsOf": "2026-12-15T06:00:00Z",
+                        "completedAt": "2026-12-15T09:15:22Z",
+                        "failure": {
+                          "code": "run_failed",
+                          "message": "The impact analysis did not finish."
+                        },
+                        "accessPaths": null
+                      },
+                      "observed": null
+                    }
+                  }
                 }
               }
             }
@@ -8644,6 +9772,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8654,6 +9806,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8672,6 +9837,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.getImpactAnalysis",
+                          "requiredScope": "impact-analysis:read"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.getImpactAnalysis"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8690,6 +9886,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "impactAnalysisNotFound": {
+                    "summary": "The active version has no impact analysis yet: start one",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2B3C4D5E6F7G8H9J0K1M",
+                        "retryable": false,
+                        "details": {
+                          "reason": "impact_analysis_not_found"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error envelope. Codes: conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8700,6 +9957,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8718,6 +9991,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8728,6 +10014,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8755,7 +10054,7 @@
       "get": {
         "operationId": "listImpactAnalysisAccessPaths",
         "summary": "List the access paths the latest impact analysis changes, one page at a time",
-        "description": "Filter by `changeType` and by `observed`, which keeps the paths used recently. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.",
+        "description": "Filter by `changeType` and by `accessStatus`. `?changeType=removed&accessStatus=observed` lists the access the change would block, and `?changeType=removed&accessStatus=not_observable` the access it may block where Act cannot tell. `removed` covers paths where every changed action is removed: a `mixed` path can lose an action in use too, so read `?changeType=mixed` as well. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.\n\n**Errors**\n\n- 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.\n- 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.\n- 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.\n- 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.",
         "tags": [
           "impact-analysis"
         ],
@@ -8777,14 +10076,10 @@
             }
           },
           {
-            "name": "observed",
+            "name": "accessStatus",
             "in": "query",
             "schema": {
-              "enum": [
-                "true",
-                "false"
-              ],
-              "type": "string"
+              "$ref": "#/components/schemas/AccessStatus"
             }
           },
           {
@@ -8812,6 +10107,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccessPathChangePage"
+                },
+                "examples": {
+                  "removedAndObserved": {
+                    "summary": "One page of `?changeType=removed&accessStatus=observed`: the access the change would block",
+                    "value": {
+                      "results": [
+                        {
+                          "source": {
+                            "id": "arn:aws:iam::123456789012:role/ci-deployer",
+                            "name": "ci-deployer",
+                            "type": "aws_iam_role",
+                            "accountId": "123456789012",
+                            "accountName": "payments-prod"
+                          },
+                          "target": {
+                            "id": "arn:aws:s3:::invoices-archive",
+                            "name": "invoices-archive",
+                            "type": "aws_s3_bucket",
+                            "accountId": "444455556666",
+                            "accountName": "shared-data"
+                          },
+                          "changeType": "removed",
+                          "accessLevels": [
+                            "read",
+                            "write"
+                          ],
+                          "accessStatus": "observed",
+                          "lastObservedAt": "2026-12-14T22:41:10Z",
+                          "actions": [
+                            {
+                              "action": "s3:GetObject",
+                              "changeType": "removed"
+                            },
+                            {
+                              "action": "s3:PutObject",
+                              "changeType": "removed"
+                            }
+                          ]
+                        }
+                      ],
+                      "coverage": {
+                        "dataAsOf": "2026-12-15T06:00:00Z"
+                      },
+                      "nextPageToken": "page-2"
+                    }
+                  }
                 }
               }
             }
@@ -8822,6 +10163,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "replacedPageToken": {
+                    "summary": "A newer impact analysis replaced the one the page token came from: list again from the first page",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1B2C3D4E5F6G7H8J9K0M",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "pageToken"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8832,6 +10211,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8850,6 +10242,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.listImpactAnalysisAccessPaths",
+                          "requiredScope": "impact-analysis:read"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.listImpactAnalysisAccessPaths"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8868,6 +10291,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "impactAnalysisNotFound": {
+                    "summary": "The active version has no impact analysis yet: start one",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2B3C4D5E6F7G8H9J0K1M",
+                        "retryable": false,
+                        "details": {
+                          "reason": "impact_analysis_not_found"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8878,6 +10328,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  },
+                  "running": {
+                    "summary": "The configured part is still running: poll the impact analysis until it is no longer `running`",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3B4C5D6E7F8G9H0J1K2M",
+                        "retryable": false,
+                        "details": {
+                          "reason": "running"
+                        }
+                      }
+                    }
+                  },
+                  "failed": {
+                    "summary": "The configured part failed: start again with a new `Idempotency-Key` and no body",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3C4D5E6F7G8H9J0K1M2N",
+                        "retryable": false,
+                        "details": {
+                          "reason": "failed"
+                        }
+                      }
+                    }
+                  },
+                  "resultsExpired": {
+                    "summary": "The results are no longer kept: start again with a new `Idempotency-Key` and no body",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3D4E5F6G7H8J9K0M1N2P",
+                        "retryable": false,
+                        "details": {
+                          "reason": "results_expired"
+                        }
+                      }
+                    }
+                  },
+                  "notSupported": {
+                    "summary": "The change cannot get the configured part",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3E4F5G6H7J8K9M0N1P2Q",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_supported"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -8888,6 +10418,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8906,6 +10452,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -8916,6 +10475,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -8943,7 +10515,7 @@
       "get": {
         "operationId": "listImpactAnalysisServices",
         "summary": "List effective access per AWS service before and after the change, one page at a time",
-        "description": "Each row is one service at one account, organizational unit or root the change applies to. `coverage` says which cloud data the results stand on. A configured part that is `running`, `failed`, `results_expired` or `not_supported` answers 409 `conflict` with `reason` set to its status. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it: once a newer one replaces it, the token answers 400 `invalid_request` with `attribute: pageToken`, and the listing starts again from the first page. The page token is checked first, so a replaced token answers 400 even while the newer impact analysis runs.",
+        "description": "Each row is one service at one account, organizational unit or root the change applies to, and says how the change moves its effective access, per access level. Which access is in use is on `/access-paths`, by `accessStatus`. `coverage` says which cloud data the results stand on. Lists answer only while the configured part is `finished`. Pass `nextPageToken` back as `pageToken` for the next page. A page token belongs to the impact analysis that issued it, and is checked first, so a replaced token answers 400 even while the newer impact analysis runs.\n\n**Errors**\n\n- 400 `invalid_request` with `attribute: pageToken`: a newer impact analysis replaced the one the page token came from. List again from the first page.\n- 404 `not_found`: no action item draft in your tenant has this id. The API serves only drafts created as drafts, with a change it can express. Check the id.\n- 404 `not_found` with `reason: impact_analysis_not_found`: the active version has no impact analysis yet. Start one.\n- 409 `conflict` with `reason: not_a_draft`: the draft was added to an operation in the Act app, so it is no longer a draft and the API stops serving it. Follow it in the app.\n- 409 `conflict` with `reason: running`: poll the impact analysis until `configured.status` is no longer `running`.\n- 409 `conflict` with `reason: failed` or `results_expired`: start again with a new `Idempotency-Key` and no body, which restarts the configured part.\n- 409 `conflict` with `reason: not_supported`: the change cannot get the configured part. Nothing to list: the action item's `checks` says so before you start.",
         "tags": [
           "impact-analysis"
         ],
@@ -8982,6 +10554,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ServiceChangePage"
+                },
+                "examples": {
+                  "lastPage": {
+                    "summary": "The last page of effective access per service",
+                    "value": {
+                      "results": [
+                        {
+                          "targetArn": "arn:aws:organizations::111122223333:ou/o-a1b2c3d4e5/ou-ab12-cdef3456",
+                          "service": "s3",
+                          "displayName": "Amazon S3",
+                          "changeState": "narrowed",
+                          "levels": [
+                            {
+                              "level": "read",
+                              "changeState": "unchanged"
+                            },
+                            {
+                              "level": "write",
+                              "changeState": "removed"
+                            }
+                          ]
+                        }
+                      ],
+                      "coverage": {
+                        "dataAsOf": "2026-12-15T06:00:00Z"
+                      },
+                      "nextPageToken": null
+                    }
+                  }
                 }
               }
             }
@@ -8992,6 +10593,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "invalidId": {
+                    "summary": "The id in the path is not a UUID",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1A2B3C4D5E6F7G8H9J0K",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "id",
+                          "pointer": null,
+                          "issues": [
+                            {
+                              "attribute": "id",
+                              "pointer": null,
+                              "message": "Invalid UUID"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "replacedPageToken": {
+                    "summary": "A newer impact analysis replaced the one the page token came from: list again from the first page",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "The request is not valid",
+                        "requestId": "req_01JF3K1B2C3D4E5F6G7H8J9K0M",
+                        "retryable": false,
+                        "details": {
+                          "attribute": "pageToken"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -9002,6 +10641,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unauthenticated": {
+                    "summary": "The token is missing, expired or invalid: get a new token",
+                    "value": {
+                      "error": {
+                        "code": "unauthenticated",
+                        "message": "A valid bearer token is required",
+                        "requestId": "req_01JF3K0A1B2C3D4E5F6G7H8J9K",
+                        "retryable": false
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -9020,6 +10672,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "insufficientScope": {
+                    "summary": "The key lacks the area this operation needs: create a key with it",
+                    "value": {
+                      "error": {
+                        "code": "insufficient_scope",
+                        "message": "The token does not carry the scope this operation needs",
+                        "requestId": "req_01JF3K0B1C2D3E4F5G6H7J8K9M",
+                        "retryable": false,
+                        "details": {
+                          "operation": "v1.listImpactAnalysisServices",
+                          "requiredScope": "impact-analysis:read"
+                        }
+                      }
+                    }
+                  },
+                  "featureDisabled": {
+                    "summary": "Your tenant is not in the preview of this operation",
+                    "value": {
+                      "error": {
+                        "code": "feature_disabled",
+                        "message": "This operation is not available yet",
+                        "requestId": "req_01JF3K0C1D2E3F4G5H6J7K8M9N",
+                        "retryable": false,
+                        "details": {
+                          "feature": "v1.listImpactAnalysisServices"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -9038,6 +10721,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "No action item draft in your tenant has this id",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2A3B4C5D6E7F8G9H0J1K",
+                        "retryable": false
+                      }
+                    }
+                  },
+                  "impactAnalysisNotFound": {
+                    "summary": "The active version has no impact analysis yet: start one",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Not found",
+                        "requestId": "req_01JF3K2B3C4D5E6F7G8H9J0K1M",
+                        "retryable": false,
+                        "details": {
+                          "reason": "impact_analysis_not_found"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -9048,6 +10758,86 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "notADraft": {
+                    "summary": "The draft was added to an operation in the Act app: follow it there",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3F4G5H6J7K8M9N0P1Q2R",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_a_draft"
+                        }
+                      }
+                    }
+                  },
+                  "running": {
+                    "summary": "The configured part is still running: poll the impact analysis until it is no longer `running`",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3B4C5D6E7F8G9H0J1K2M",
+                        "retryable": false,
+                        "details": {
+                          "reason": "running"
+                        }
+                      }
+                    }
+                  },
+                  "failed": {
+                    "summary": "The configured part failed: start again with a new `Idempotency-Key` and no body",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3C4D5E6F7G8H9J0K1M2N",
+                        "retryable": false,
+                        "details": {
+                          "reason": "failed"
+                        }
+                      }
+                    }
+                  },
+                  "resultsExpired": {
+                    "summary": "The results are no longer kept: start again with a new `Idempotency-Key` and no body",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3D4E5F6G7H8J9K0M1N2P",
+                        "retryable": false,
+                        "details": {
+                          "reason": "results_expired"
+                        }
+                      }
+                    }
+                  },
+                  "notSupported": {
+                    "summary": "The change cannot get the configured part",
+                    "value": {
+                      "error": {
+                        "code": "conflict",
+                        "message": "The request conflicts with the current state",
+                        "requestId": "req_01JF3K3E4F5G6H7J8K9M0N1P2Q",
+                        "retryable": false,
+                        "details": {
+                          "reason": "not_supported"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying. Sent when the error is retryable.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -9058,6 +10848,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "rateLimited": {
+                    "summary": "Too many requests: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Too many requests",
+                        "requestId": "req_01JF3K0E1F2G3H4J5K6M7N8P9Q",
+                        "retryable": true,
+                        "details": {
+                          "bucket": "tenant"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -9076,6 +10882,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "internal": {
+                    "summary": "Act could not answer: retry with backoff",
+                    "value": {
+                      "error": {
+                        "code": "internal",
+                        "message": "An unexpected error occurred",
+                        "requestId": "req_01JF3K0F1G2H3J4K5M6N7P8Q9R",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -9086,6 +10905,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Act is briefly unavailable: wait `Retry-After` seconds, then retry",
+                    "value": {
+                      "error": {
+                        "code": "unavailable",
+                        "message": "The service is temporarily unavailable",
+                        "requestId": "req_01JF3K0G1H2J3K4M5N6P7Q8R9S",
+                        "retryable": true
+                      }
+                    }
+                  }
                 }
               }
             },
@@ -9686,7 +11518,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice"
+        "description": "Preview. Permission groups to turn on or off, keyed by group; a group left out keeps its choice. data_access_logs requires admin_activity_logs to be explicitly on, in the request or already chosen"
       },
       "AwsPermissionGroupStatus": {
         "type": "object",
@@ -11030,7 +12862,7 @@
                 "type": "null"
               }
             ],
-            "description": "Principal the service account trusts; null for a deployment created before its binding was recorded"
+            "description": "Principal the service account trusts; null for a deployment created before its binding was recorded, or one on its own workload identity pool"
           },
           "sessionBinding": {
             "anyOf": [
@@ -13449,7 +15281,7 @@
           "targetOuArn"
         ],
         "additionalProperties": false,
-        "description": "Moves one AWS account into another organizational unit of its organization."
+        "description": "Moves one AWS account into another organizational unit, in its own organization or another one that Act scans."
       },
       "ActionItemCreate": {
         "type": "object",
@@ -13499,14 +15331,14 @@
               "not_supported"
             ],
             "type": "string",
-            "description": "How the change judges real requests over a window."
+            "description": "How the change judges the events your cloud records over a window."
           }
         },
         "required": [
           "configured",
           "observed"
         ],
-        "description": "The parts of an impact analysis this change can get."
+        "description": "The parts of an impact analysis this change can get.\n\n- `supported`: the change can get this part.\n- `not_supported`: the change cannot get this part, and an impact analysis reads `not_supported` for it."
       },
       "CreatorKind": {
         "enum": [
@@ -13595,29 +15427,29 @@
       "ImpactAnalysisStatus": {
         "enum": [
           "running",
-          "done",
+          "finished",
           "failed"
         ],
         "type": "string",
-        "description": "`running` while any part runs. Otherwise `failed` when a part failed, else `done`: a part whose results expired or that reads `not_supported` counts as finished."
+        "description": "Where the impact analysis stands as a whole.\n\n- `running`: a part is still running. Not final: keep polling, and read `configured.status` to know when the access paths are ready.\n- `finished`: every part finished. A part whose results expired or that reads `not_supported` counts as finished. Final: read each part.\n- `failed`: a part failed. Final: read that part's `failure.code`, then start again with a new `Idempotency-Key` and a request that asks for that part."
       },
       "ImpactAnalysisPartStatus": {
         "enum": [
           "running",
-          "done",
+          "finished",
           "failed",
           "results_expired",
           "not_supported"
         ],
         "type": "string",
-        "description": "`results_expired` means the results are no longer kept; start a new impact analysis to get fresh ones. `not_supported` means the change cannot get this part."
+        "description": "Where one part of the impact analysis stands.\n\n- `running`: the part is computing. Not final: keep polling. Its lists answer 409 `conflict` with `reason: running`.\n- `finished`: the results are ready. Final: read the counts and the lists.\n- `failed`: `failure` says why the part could not finish. Final: start again with a new `Idempotency-Key`, with no body for the configured part or with the window again for the observed part. It answers 202.\n- `results_expired`: Act no longer keeps these results. Final: start again with a new `Idempotency-Key` and a request that asks for this part to get fresh ones.\n- `not_supported`: the change cannot get this part, as the action item's `checks` says before you start. Final: nothing to do."
       },
       "ImpactAnalysisFailure": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "description": "A stable code for why the part failed."
+            "description": "A stable code for why the part failed. Treat a code not listed here like `run_failed`; either way, start again with a new `Idempotency-Key` and a request that asks for this part.\n\n- `run_failed`: the run did not finish.\n- `change_invalid`: the run refused the change, for example because the account left the organization after the draft was created. Check the change first."
           },
           "message": {
             "type": "string"
@@ -13636,7 +15468,16 @@
           "mixed"
         ],
         "type": "string",
-        "description": "How the change affects an access path: `removed` takes it away, `changed` keeps it with different actions, `added` grants it where none existed, and `mixed` removes some of its actions and adds others."
+        "description": "How the change affects an access path.\n\n- `removed`: every action the change affects on this path is no longer allowed. Other actions on the path may stay.\n- `changed`: every action the change affects on this path stays allowed, under different conditions.\n- `added`: every action the change affects on this path becomes allowed. The path may have existed before.\n- `mixed`: the change affects the access path's actions in more than one of these ways."
+      },
+      "AccessStatus": {
+        "enum": [
+          "observed",
+          "not_observed",
+          "not_observable"
+        ],
+        "type": "string",
+        "description": "What the events your cloud records say about the use of an access path, over the observation window of the cloud data the impact analysis ran on.\n\n- `observed`: the events show the access path in use.\n- `not_observed`: Act read the events of the window and saw no use.\n- `not_observable`: Act cannot tell: your cloud does not record the events that would show this use, or the window has too few days of them. Treat the access path as possibly in use."
       },
       "AccessPathCounts": {
         "type": "object",
@@ -13670,7 +15511,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Removed access paths that were used recently: the access the change would break."
+            "description": "`removed` access paths the events your cloud records show in use: access the change would block. A `mixed` path can also lose an action in use, so read `?changeType=mixed` too."
+          },
+          "removedAndNotObservable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "`removed` access paths whose use Act cannot tell from the events your cloud records. The change may block them too. A `mixed` path can lose such an action too."
           }
         },
         "required": [
@@ -13679,7 +15526,8 @@
           "changed",
           "added",
           "mixed",
-          "removedAndObserved"
+          "removedAndObserved",
+          "removedAndNotObservable"
         ],
         "description": "Changed access paths by how the change affects them."
       },
@@ -13732,7 +15580,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present when `status` is `done`."
+            "description": "Present when `status` is `finished`."
           }
         },
         "required": [
@@ -13752,16 +15600,16 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
-          "wouldDeny": {
+          "wouldBlock": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Requests the change would deny."
+            "description": "Events the change would block."
           }
         },
         "required": [
           "total",
-          "wouldDeny"
+          "wouldBlock"
         ]
       },
       "ObservedImpact": {
@@ -13819,7 +15667,7 @@
           "failure",
           "events"
         ],
-        "description": "How the change judges real requests between `start` and `end`."
+        "description": "How the change judges the events your cloud records between `start` and `end`."
       },
       "ImpactAnalysis": {
         "type": "object",
@@ -13912,7 +15760,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The service in Act, by its ARN for AWS services."
           },
           "name": {
             "anyOf": [
@@ -13932,7 +15781,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The service's resource type in Act, such as `aws_iam_role` or `aws_s3_bucket`."
           },
           "accountId": {
             "anyOf": [
@@ -13966,9 +15816,11 @@
       "ActionChangeType": {
         "enum": [
           "removed",
+          "changed",
           "added"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "How the change affects one action of an access path.\n\n- `removed`: the action is no longer allowed.\n- `changed`: the action stays allowed, under different conditions.\n- `added`: the action becomes allowed."
       },
       "AccessPathAction": {
         "type": "object",
@@ -14004,9 +15856,8 @@
               "$ref": "#/components/schemas/AccessLevel"
             }
           },
-          "observed": {
-            "type": "boolean",
-            "description": "Whether this access path was used recently."
+          "accessStatus": {
+            "$ref": "#/components/schemas/AccessStatus"
           },
           "lastObservedAt": {
             "anyOf": [
@@ -14031,7 +15882,7 @@
           "target",
           "changeType",
           "accessLevels",
-          "observed",
+          "accessStatus",
           "lastObservedAt",
           "actions"
         ]
@@ -14091,7 +15942,7 @@
           "mixed"
         ],
         "type": "string",
-        "description": "How the change affects access: `narrowed` keeps fewer actions, `broadened` allows more, and `mixed` narrows some and broadens others. `not_applicable` means the service has no actions there."
+        "description": "How the change affects a service's effective access.\n\n- `unchanged`: the access stays as it is.\n- `removed`: the access goes away.\n- `added`: the access appears where there was none.\n- `narrowed`: fewer actions are allowed.\n- `broadened`: more actions are allowed.\n- `mixed`: some actions are taken away and others allowed.\n- `not_applicable`: the service has no actions at that account, organizational unit or root."
       },
       "ServiceLevelChange": {
         "type": "object",
@@ -14101,23 +15952,11 @@
           },
           "changeState": {
             "$ref": "#/components/schemas/ServiceChangeState"
-          },
-          "totalAccessPaths": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "observedAccessPaths": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
           }
         },
         "required": [
           "level",
-          "changeState",
-          "totalAccessPaths",
-          "observedAccessPaths"
+          "changeState"
         ]
       },
       "ServiceChange": {
@@ -14137,16 +15976,6 @@
           "changeState": {
             "$ref": "#/components/schemas/ServiceChangeState"
           },
-          "totalAccessPaths": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "observedAccessPaths": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
           "levels": {
             "type": "array",
             "items": {
@@ -14159,8 +15988,6 @@
           "service",
           "displayName",
           "changeState",
-          "totalAccessPaths",
-          "observedAccessPaths",
           "levels"
         ]
       },
