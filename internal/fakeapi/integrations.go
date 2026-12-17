@@ -32,6 +32,7 @@ var installableIntegrationTypes = []gen.InstallableIntegrationType{
 	gen.InstallableIntegrationTypeSplunk,
 	gen.InstallableIntegrationTypeCortexCloud,
 	gen.InstallableIntegrationTypeLinear,
+	gen.InstallableIntegrationTypeShift,
 }
 
 var linearPrivateAppWire = wireNameOf(gen.IntegrationSecrets{OauthClientSecret: new(string)})
@@ -47,6 +48,7 @@ var integrationTypeFields = map[gen.InstallableIntegrationType]integrationFields
 	},
 	gen.InstallableIntegrationTypeCortexCloud: {config: []string{"apiUrl", "apiKeyId", "securityLevel"}, secret: "apiKey"},
 	gen.InstallableIntegrationTypeLinear:      {config: []string{"authMethod", "oauthClientId"}, secret: linearPrivateAppWire},
+	gen.InstallableIntegrationTypeShift:       {secret: "apiKey"},
 }
 
 var integrationDisplayNames = map[gen.IntegrationType]string{
@@ -56,6 +58,7 @@ var integrationDisplayNames = map[gen.IntegrationType]string{
 	gen.IntegrationTypeSplunk:      "Splunk",
 	gen.IntegrationTypeCortexCloud: "Cortex Cloud",
 	gen.IntegrationTypeLinear:      "Linear",
+	gen.IntegrationTypeShift:       "Shift Security",
 	gen.IntegrationTypeEmail:       "Email",
 }
 

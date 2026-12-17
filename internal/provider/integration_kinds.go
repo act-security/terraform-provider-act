@@ -208,6 +208,19 @@ var linearIntegration = integrationKind{
 	},
 }
 
+var shiftIntegration = integrationKind{
+	name:        "shift",
+	apiType:     apigen.InstallableIntegrationTypeShift,
+	title:       "Shift Security",
+	description: "A Shift Security integration, connected with a Shift API key. Act reads which vendors Shift approves, so it can flag vendors that are no longer approved but still have access to your cloud. Act never changes anything in Shift. One per tenant. Shift Security integrations are in preview; the tenant needs them enabled.",
+	secret: integrationSecretField{
+		attr:        "api_key",
+		wire:        "apiKey",
+		description: "An API key you create in Shift for Act. Act sends it only to Shift's API.",
+		validators:  []validator.String{stringvalidator.LengthBetween(1, maxSecretLength)},
+	},
+}
+
 func NewSlackIntegrationResource() resource.Resource {
 	return &integrationResource{kind: slackIntegration}
 }
@@ -228,6 +241,10 @@ func NewCortexCloudIntegrationResource() resource.Resource {
 
 func NewLinearIntegrationResource() resource.Resource {
 	return &integrationResource{kind: linearIntegration}
+}
+
+func NewShiftIntegrationResource() resource.Resource {
+	return &integrationResource{kind: shiftIntegration}
 }
 
 func apigenEmail(value string) openapi_types.Email {

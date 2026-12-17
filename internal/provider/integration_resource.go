@@ -88,10 +88,10 @@ func (k integrationKind) inPlaceChanges() string {
 		}
 	}
 	switch len(replacing) {
-	case 0:
-		return rotate + " or change a setting"
 	case len(k.config):
 		return rotate
+	case 0:
+		return rotate + " or change a setting"
 	default:
 		return rotate + " or change a setting other than " + strings.Join(replacing, " and ")
 	}

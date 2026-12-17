@@ -1,0 +1,1 @@
+terraform import act_shift_integration.this shift
