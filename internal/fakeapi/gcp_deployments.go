@@ -259,7 +259,7 @@ func (s *apiServer) CreateGcpDeployment(ctx context.Context, req gen.CreateGcpDe
 		e := envelope(gen.ErrorEnvelopeErrorCodeAlreadyExists, "A deployment for this target already exists")
 		details := map[string]any{"deploymentId": existing.item.ID}
 		e.Error.Details = &details
-		return gen.CreateGcpDeployment409JSONResponse(e), nil
+		return gen.CreateGcpDeployment409JSONResponse{Body: e}, nil
 	}
 	stored := s.fake.newGcpDeployment(body, target)
 	if failure = stored.applyGroups(body.Groups); failure != nil {
@@ -496,7 +496,7 @@ func (s *apiServer) DeleteGcpDeployment(_ context.Context, req gen.DeleteGcpDepl
 		return gen.DeleteGcpDeployment412JSONResponse(envelope(gen.ErrorEnvelopeErrorCodePreconditionFailed, "The resource changed since it was read")), nil
 	}
 	if stored.item.DeletionProtection {
-		return gen.DeleteGcpDeployment409JSONResponse(envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")), nil
+		return gen.DeleteGcpDeployment409JSONResponse{Body: envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")}, nil
 	}
 	delete(store.gcp.byID, req.ID)
 	cleanup := []gen.CleanupItem{{

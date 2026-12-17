@@ -195,7 +195,7 @@ func (s *apiServer) CreateAzureDeployment(_ context.Context, req gen.CreateAzure
 		e := envelope(gen.ErrorEnvelopeErrorCodeAlreadyExists, "A deployment for this target already exists")
 		details := map[string]any{"deploymentId": existing.item.ID}
 		e.Error.Details = &details
-		return gen.CreateAzureDeployment409JSONResponse(e), nil
+		return gen.CreateAzureDeployment409JSONResponse{Body: e}, nil
 	}
 	if body.DeploymentID != s.fake.deploymentID(target) {
 		return gen.CreateAzureDeployment400JSONResponse(invalid("deploymentId", "not_issued_by_act")), nil
@@ -334,7 +334,7 @@ func (s *apiServer) DeleteAzureDeployment(_ context.Context, req gen.DeleteAzure
 		return gen.DeleteAzureDeployment412JSONResponse(envelope(gen.ErrorEnvelopeErrorCodePreconditionFailed, "The resource changed since it was read")), nil
 	}
 	if stored.item.DeletionProtection {
-		return gen.DeleteAzureDeployment409JSONResponse(envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")), nil
+		return gen.DeleteAzureDeployment409JSONResponse{Body: envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")}, nil
 	}
 	delete(store.azure.byID, req.ID)
 	delete(store.azure.logSources, req.ID)
