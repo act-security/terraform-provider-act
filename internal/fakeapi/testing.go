@@ -23,6 +23,10 @@ func WithNotificationRulesDisabled() Option {
 	return func(c *Config) { c.NotificationRulesDisabled = true }
 }
 
+func WithGcpPreviewDisabled() Option {
+	return func(c *Config) { c.GcpPreviewDisabled = true }
+}
+
 func WithoutTenantClaim() Option {
 	return func(c *Config) { c.OmitTenantClaim = true }
 }

@@ -17,6 +17,7 @@ type DeploymentResult[T any] struct {
 type (
 	AwsDeploymentResult   = DeploymentResult[apigen.AwsDeployment]
 	AzureDeploymentResult = DeploymentResult[apigen.AzureDeployment]
+	GcpDeploymentResult   = DeploymentResult[apigen.GcpDeployment]
 )
 
 type DeploymentPatch map[string]any

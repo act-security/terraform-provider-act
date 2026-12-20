@@ -250,7 +250,7 @@ func (s *apiServer) CreateIntegration(_ context.Context, req gen.CreateIntegrati
 			e := envelope(gen.ErrorEnvelopeErrorCodeAlreadyExists, "The resource already exists")
 			details := map[string]any{"integrationId": stored.item.ID}
 			e.Error.Details = &details
-			return gen.CreateIntegration409JSONResponse(e), nil
+			return gen.CreateIntegration409JSONResponse{Body: e}, nil
 		}
 	}
 	now := s.fake.now().UTC()

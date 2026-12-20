@@ -804,7 +804,7 @@ func (s *apiServer) CreateNotificationRecipient(ctx context.Context, req gen.Cre
 	if failure != nil {
 		switch failure.status {
 		case http.StatusConflict:
-			return gen.CreateNotificationRecipient409JSONResponse(failure.body), nil
+			return gen.CreateNotificationRecipient409JSONResponse{Body: failure.body}, nil
 		case http.StatusUnprocessableEntity:
 			return gen.CreateNotificationRecipient422JSONResponse(failure.body), nil
 		default:
@@ -852,7 +852,7 @@ func (s *apiServer) ReplaceNotificationRecipient(ctx context.Context, req gen.Re
 	if failure != nil {
 		switch failure.status {
 		case http.StatusConflict:
-			return gen.ReplaceNotificationRecipient409JSONResponse(failure.body), nil
+			return gen.ReplaceNotificationRecipient409JSONResponse{Body: failure.body}, nil
 		case http.StatusUnprocessableEntity:
 			return gen.ReplaceNotificationRecipient422JSONResponse(failure.body), nil
 		default:
@@ -881,7 +881,7 @@ func (s *apiServer) DeleteNotificationRecipient(_ context.Context, req gen.Delet
 		e := envelope(gen.ErrorEnvelopeErrorCodeConflict, "The recipient is used by notification rules")
 		details := map[string]any{"reason": "notification_recipient_in_use", "ruleIds": ruleIDs}
 		e.Error.Details = &details
-		return gen.DeleteNotificationRecipient409JSONResponse(e), nil
+		return gen.DeleteNotificationRecipient409JSONResponse{Body: e}, nil
 	}
 	delete(store.recipients, req.ID)
 	return gen.DeleteNotificationRecipient204Response{}, nil

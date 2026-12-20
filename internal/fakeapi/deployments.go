@@ -59,6 +59,7 @@ type deploymentStore struct {
 	members     map[string][]gen.MemberAccount
 	pending     map[string]func(*gen.AwsDeployment)
 	azure       azureDeployments
+	gcp         gcpDeployments
 	unpublished bool
 }
 
@@ -76,6 +77,7 @@ func newDeploymentStore() *deploymentStore {
 		members:     map[string][]gen.MemberAccount{},
 		pending:     map[string]func(*gen.AwsDeployment){},
 		azure:       newAzureDeployments(),
+		gcp:         newGcpDeployments(),
 	}
 }
 
@@ -171,6 +173,11 @@ func (f *Fake) FailDeploymentOutOfBand(failure DeploymentFailure) bool {
 		stored.item.Status, stored.item.ErrorCode, stored.item.ErrorMessage, stored.item.ConsentURL = gen.DeploymentStatusFailed, &failure.Code, &failure.Message, nil
 		return true
 	}
+	if stored, ok := f.deployments.gcp.byID[failure.DeploymentID]; ok {
+		stored.item.Status, stored.item.ErrorCode, stored.item.ErrorMessage = gen.DeploymentStatusFailed, &failure.Code, &failure.Message
+		stored.version++
+		return true
+	}
 	stored, ok := f.deployments.byID[failure.DeploymentID]
 	if !ok {
 		return false
@@ -208,6 +215,7 @@ func (f *Fake) DeleteDeploymentOutOfBand(id string) {
 	defer f.deployments.mu.Unlock()
 	delete(f.deployments.byID, id)
 	delete(f.deployments.azure.byID, id)
+	delete(f.deployments.gcp.byID, id)
 	delete(f.deployments.azure.logSources, id)
 }
 
@@ -428,7 +436,7 @@ func (s *apiServer) CreateAwsDeployment(_ context.Context, req gen.CreateAwsDepl
 		e := envelope(gen.ErrorEnvelopeErrorCodeAlreadyExists, "A deployment for this target already exists")
 		details := map[string]any{"deploymentId": existing.item.ID}
 		e.Error.Details = &details
-		return gen.CreateAwsDeployment409JSONResponse(e), nil
+		return gen.CreateAwsDeployment409JSONResponse{Body: e}, nil
 	}
 	if body.DeploymentID != s.fake.deploymentID(target) {
 		return gen.CreateAwsDeployment400JSONResponse(invalid("deploymentId", "not_issued_by_act")), nil
@@ -551,7 +559,7 @@ type rawBodyKey struct{}
 
 func captureBody(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPatch || r.Body == nil {
+		if (r.Method != http.MethodPatch && r.Method != http.MethodPost) || r.Body == nil {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -771,7 +779,7 @@ func (s *apiServer) DeleteAwsDeployment(_ context.Context, req gen.DeleteAwsDepl
 		return gen.DeleteAwsDeployment412JSONResponse(envelope(gen.ErrorEnvelopeErrorCodePreconditionFailed, "The resource changed since it was read")), nil
 	}
 	if stored.item.DeletionProtection {
-		return gen.DeleteAwsDeployment409JSONResponse(envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")), nil
+		return gen.DeleteAwsDeployment409JSONResponse{Body: envelope(gen.ErrorEnvelopeErrorCodeDeletionProtected, "Deletion protection is on")}, nil
 	}
 	delete(store.byID, req.ID)
 	delete(store.members, req.ID)
@@ -823,11 +831,14 @@ func (s *apiServer) ListDeployments(_ context.Context, req gen.ListDeploymentsRe
 }
 
 func (s *deploymentStore) summaries() []gen.DeploymentSummary {
-	summaries := make([]gen.DeploymentSummary, 0, len(s.byID)+len(s.azure.byID))
+	summaries := make([]gen.DeploymentSummary, 0, len(s.byID)+len(s.azure.byID)+len(s.gcp.byID))
 	for _, stored := range s.byID {
 		summaries = append(summaries, stored.summary())
 	}
 	for _, stored := range s.azure.byID {
+		summaries = append(summaries, stored.summary())
+	}
+	for _, stored := range s.gcp.byID {
 		summaries = append(summaries, stored.summary())
 	}
 	return summaries

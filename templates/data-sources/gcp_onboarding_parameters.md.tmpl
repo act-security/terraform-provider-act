@@ -1,0 +1,24 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - {{ .ProviderName }}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+Pass `deployment_id` to `act_gcp_deployment`, and build the service account, its role bindings and the workload identity binding from `service_account_id`, `act_principal`, `session_binding`, `predefined_roles` and `custom_role_permissions`. The Act module for GCP, `act-security/act/gcp`, does this for you: pass it `act_principal`, `service_account_id`, `deployment_id` as `connector_id` and `session_binding` as `external_id`. None of the values is a secret.
+
+For an organization, set `organization_id` and `service_account_project_id`, the project that hosts the service account. For a project, set `project_id`: the service account lives in that project.
+
+When `existing_deployment` is set, the target already has a deployment, for example one created in the Act console. Import it rather than creating another; the `act_gcp_deployment` docs show the `import` block, and creating another deployment fails with that block in the error.
+
+GCP deployments are a preview. The tenant needs the `public-api-preview-operations--enabled` flag, and without it this data source fails and says so.
+
+{{ .SchemaMarkdown | trimspace }}

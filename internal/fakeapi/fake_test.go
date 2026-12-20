@@ -135,11 +135,6 @@ func TestAPINeedsTheAPIAudience(t *testing.T) {
 	if status != http.StatusOK || whoami["tenantId"] != s.Config.TenantID {
 		t.Fatalf("whoami = %d %v", status, whoami)
 	}
-	status, envelope := get(t, s.APIOrigin()+"/v1/deployments/gcp/00000000-0000-4000-8000-000000000002", apiToken)
-	errBody, ok := envelope["error"].(map[string]any)
-	if status != http.StatusForbidden || !ok || errBody["code"] != "feature_disabled" {
-		t.Fatalf("gcp deployment = %d %v, want 403 feature_disabled", status, envelope)
-	}
 }
 
 func TestDeploymentRoutesByIDAndByCloud(t *testing.T) {
