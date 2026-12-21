@@ -13743,7 +13743,8 @@
           "email",
           "cortex-cloud",
           "servicenow",
-          "linear"
+          "linear",
+          "shift"
         ],
         "type": "string"
       },
@@ -13755,7 +13756,8 @@
           "splunk",
           "cortex-cloud",
           "servicenow",
-          "linear"
+          "linear",
+          "shift"
         ],
         "type": "string"
       },

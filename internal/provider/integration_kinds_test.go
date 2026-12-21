@@ -58,6 +58,14 @@ var pastedKeyKinds = []pastedKeyKind{
 		changed:      map[string]string{"client_id": "private-app-1"},
 		wantConfig:   map[string]string{"authMethod": "Client credentials", "oauthClientId": "private-app-1"},
 	},
+	{
+		resourceType: "act_shift_integration",
+		importID:     "shift",
+		secretAttr:   "api_key",
+		first:        map[string]string{},
+		changed:      map[string]string{},
+		wantConfig:   map[string]string{},
+	},
 }
 
 func (k pastedKeyKind) address() string { return k.resourceType + ".this" }
