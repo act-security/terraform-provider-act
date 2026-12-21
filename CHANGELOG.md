@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.7](https://github.com/act-security/terraform-provider-act/compare/v0.3.6...v0.3.7) (2026-12-21)
+
+
+### Features
+
+* manage Shift Security integrations connected with an API key ([#35](https://github.com/act-security/terraform-provider-act/issues/35)) ([41e5631](https://github.com/act-security/terraform-provider-act/commit/41e563111b065b203fbbf5a23352f2c8184e29ee))
+
 ## [0.3.6](https://github.com/act-security/terraform-provider-act/compare/v0.3.5...v0.3.6) (2026-12-17)
 
 
