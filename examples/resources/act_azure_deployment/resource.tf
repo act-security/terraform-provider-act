@@ -8,7 +8,8 @@ data "act_azure_onboarding_parameters" "this" {
 }
 
 module "act_tenant" {
-  source = "act-security/act/azurerm//modules/tenant"
+  source  = "act-security/act/azurerm//modules/tenant"
+  version = "1.0.0"
 
   act_app_client_id = data.act_azure_onboarding_parameters.this.act_app_client_id
   consent_url       = data.act_azure_onboarding_parameters.this.admin_consent_url
@@ -16,7 +17,8 @@ module "act_tenant" {
 }
 
 module "act" {
-  source = "act-security/act/azurerm"
+  source  = "act-security/act/azurerm"
+  version = "1.0.0"
 
   deployment_id        = data.act_azure_onboarding_parameters.this.deployment_id
   binding_marker       = data.act_azure_onboarding_parameters.this.binding_marker

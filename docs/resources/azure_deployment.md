@@ -24,7 +24,8 @@ data "act_azure_onboarding_parameters" "this" {
 }
 
 module "act_tenant" {
-  source = "act-security/act/azurerm//modules/tenant"
+  source  = "act-security/act/azurerm//modules/tenant"
+  version = "1.0.0"
 
   act_app_client_id = data.act_azure_onboarding_parameters.this.act_app_client_id
   consent_url       = data.act_azure_onboarding_parameters.this.admin_consent_url
@@ -32,7 +33,8 @@ module "act_tenant" {
 }
 
 module "act" {
-  source = "act-security/act/azurerm"
+  source  = "act-security/act/azurerm"
+  version = "1.0.0"
 
   deployment_id        = data.act_azure_onboarding_parameters.this.deployment_id
   binding_marker       = data.act_azure_onboarding_parameters.this.binding_marker
@@ -59,7 +61,8 @@ To connect a management group, set `management_group_id` instead of `subscriptio
 
 ```terraform
 module "act" {
-  source = "act-security/act/azurerm"
+  source  = "act-security/act/azurerm"
+  version = "1.0.0"
 
   deployment_id        = data.act_azure_onboarding_parameters.this.deployment_id
   binding_marker       = data.act_azure_onboarding_parameters.this.binding_marker
@@ -81,7 +84,8 @@ To collect the activity logs and the Entra ID logs too, add the log submodules o
 
 ```terraform
 module "act_logs" {
-  source = "act-security/act/azurerm//modules/activity-logs"
+  source  = "act-security/act/azurerm//modules/activity-logs"
+  version = "1.0.0"
 
   deployment_id        = act_azure_deployment.this.id
   service_principal_id = act_azure_deployment.this.service_principal_id
@@ -90,7 +94,8 @@ module "act_logs" {
 }
 
 module "act_entra_logs" {
-  source = "act-security/act/azurerm//modules/entra-logs"
+  source  = "act-security/act/azurerm//modules/entra-logs"
+  version = "1.0.0"
 
   deployment_id         = act_azure_deployment.this.id
   eventhub_namespace_id = module.act_logs.namespace_id

@@ -15,7 +15,8 @@ This continues the `act_azure_deployment` example. The `modules/activity-logs` s
 
 ```terraform
 module "act_logs" {
-  source = "act-security/act/azurerm//modules/activity-logs"
+  source  = "act-security/act/azurerm//modules/activity-logs"
+  version = "1.0.0"
 
   deployment_id        = act_azure_deployment.this.id
   service_principal_id = act_azure_deployment.this.service_principal_id
@@ -24,7 +25,8 @@ module "act_logs" {
 }
 
 module "act_entra_logs" {
-  source = "act-security/act/azurerm//modules/entra-logs"
+  source  = "act-security/act/azurerm//modules/entra-logs"
+  version = "1.0.0"
 
   deployment_id         = act_azure_deployment.this.id
   eventhub_namespace_id = module.act_logs.namespace_id
