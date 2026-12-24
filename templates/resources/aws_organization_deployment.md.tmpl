@@ -37,7 +37,8 @@ The Act module for AWS, `act-security/act/aws//modules/organization`, takes the 
 
 ```terraform
 module "act" {
-  source = "act-security/act/aws//modules/organization"
+  source  = "act-security/act/aws//modules/organization"
+  version = "1.0.0"
 
   deployment_id     = data.act_aws_onboarding_parameters.this.deployment_id
   role_name         = data.act_aws_onboarding_parameters.this.role_name

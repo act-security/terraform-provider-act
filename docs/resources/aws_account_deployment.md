@@ -63,7 +63,8 @@ The Act module for AWS, `act-security/act/aws`, takes the groups as `permission_
 
 ```terraform
 module "act" {
-  source = "act-security/act/aws"
+  source  = "act-security/act/aws"
+  version = "1.0.0"
 
   role_name         = data.act_aws_onboarding_parameters.this.role_name
   external_id       = data.act_aws_onboarding_parameters.this.external_id

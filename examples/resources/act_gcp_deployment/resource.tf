@@ -7,7 +7,8 @@ data "act_gcp_onboarding_parameters" "this" {
 }
 
 module "act" {
-  source = "act-security/act/gcp"
+  source  = "act-security/act/gcp"
+  version = "1.1.0"
 
   project_id         = var.project_id
   act_principal      = data.act_gcp_onboarding_parameters.this.act_principal

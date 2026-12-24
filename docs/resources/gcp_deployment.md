@@ -23,7 +23,8 @@ data "act_gcp_onboarding_parameters" "this" {
 }
 
 module "act" {
-  source = "act-security/act/gcp"
+  source  = "act-security/act/gcp"
+  version = "1.1.0"
 
   project_id         = var.project_id
   act_principal      = data.act_gcp_onboarding_parameters.this.act_principal
@@ -63,7 +64,8 @@ data "act_gcp_onboarding_parameters" "org" {
 }
 
 module "act_org" {
-  source = "act-security/act/gcp"
+  source  = "act-security/act/gcp"
+  version = "1.1.0"
 
   organization_id    = "123456789012"
   project_id         = "my-act-host-project"

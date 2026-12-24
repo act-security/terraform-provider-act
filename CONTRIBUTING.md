@@ -72,4 +72,6 @@ Maintainers merge the release pull request that release-please opens, then appro
 
 Every `version = "~> MAJOR.MINOR"` pin in `README.md`, `examples/`, `templates/` and `docs/` must match the minor version in `.release-please-manifest.json`; `TestPinnedVersionsMatchTheCurrentRelease` fails otherwise. The release workflow keeps the release pull request in line: after release-please updates it, `scripts/pin-release-minor.sh` rewrites every pin to the new minor version and the release App pushes that commit to the release branch.
 
+Examples that use an Act module (`act-security/act/aws`, `azurerm` or `gcp`) pin an exact version, because the dependency lock file does not cover modules. Move the pin when an example needs a newer module.
+
 See also [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
